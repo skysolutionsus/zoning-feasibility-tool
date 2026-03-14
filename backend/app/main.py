@@ -1,0 +1,27 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
+from app.api.routes import feasibility
+
+app = FastAPI(
+    title="Zoning & Federal Program Feasibility Co-Pilot",
+    description="AI-powered housing regulatory and development feasibility intelligence",
+    version="1.0.0",
+)
+
+origins = settings.CORS_ORIGINS.split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(feasibility.router, prefix="/api", tags=["feasibility"])
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "version": "1.0.0"}

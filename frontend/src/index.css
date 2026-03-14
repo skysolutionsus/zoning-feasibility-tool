@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Leaflet fix */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+
+/* Custom animation */
+@keyframes pulse-border {
+  0%, 100% { border-color: #1E88E5; }
+  50% { border-color: #90CAF9; }
+}
+
+.loading-pulse {
+  animation: pulse-border 1.5s ease-in-out infinite;
+}
+
+/* Print / PDF styles */
+@media print {
+  .no-print { display: none !important; }
+  .page-break { page-break-before: always; }
+}
