@@ -18,7 +18,18 @@ async def get_species(lat: float, lng: float) -> SpeciesResult:
     async with httpx.AsyncClient(timeout=15.0) as client:
         try:
             body = {"type": "Point", "coordinates": [lng, lat]}
-            r = await client.post(IPAC_URL, json=body)
+            r = await client.post(
+                IPAC_URL, json=body,
+                headers={"Accept": "application/json", "Content-Type": "application/json"},
+            )
+            if r.status_code == 406:
+                # IPaC sometimes rejects the GeoJSON body format; retry with
+                # a form-encoded lat/lng query param fallback.
+                r = await client.get(
+                    IPAC_URL,
+                    params={"latitude": lat, "longitude": lng},
+                    headers={"Accept": "application/json"},
+                )
             data = r.json()
 
             species_list = []

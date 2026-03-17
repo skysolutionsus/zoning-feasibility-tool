@@ -1,33 +1,42 @@
-version: '3.8'
-
 services:
   backend:
     build: ./backend
     ports:
       - "8000:8000"
+    env_file:
+      - .env
     environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - HUD_API_TOKEN=${HUD_API_TOKEN:-}
-      - CENSUS_API_KEY=${CENSUS_API_KEY:-}
-      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+      - CORS_ORIGINS=http://localhost:5173
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - APP_USERNAME=${APP_USERNAME:-admin}
+      - APP_PASSWORD=${APP_PASSWORD:-changeme}
     volumes:
       - ./backend:/app
       - backend_logs:/app/audit_logs
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   frontend:
-    image: node:20-alpine
-    working_dir: /app
+    build: ./frontend
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_BASE=http://localhost:8000
+      # Routes Vite proxy to the backend service name (Docker internal DNS)
+      - VITE_BACKEND_URL=http://backend:8000
     volumes:
       - ./frontend:/app
-    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+      # Named volume preserves node_modules installed during docker build —
+      # the other dev never needs to run npm install manually
+      - frontend_node_modules:/app/node_modules
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   backend_logs:
+  frontend_node_modules:

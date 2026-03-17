@@ -25,6 +25,7 @@ class FeasibilityRequest(BaseModel):
     unit_count: Optional[int] = Field(None, ge=1, le=2000, description="Number of units proposed")
     ami_targeting: Optional[int] = Field(None, ge=20, le=120, description="AMI % targeting (e.g. 60 for 60% AMI)")
     notes: Optional[str] = Field(None, max_length=500)
+    demo: bool = Field(False, description="Return pre-built demo data (bypasses live API calls)")
 
 
 class GeocodeResult(BaseModel):
@@ -107,6 +108,17 @@ class SpeciesResult(BaseModel):
     retrieved: str
 
 
+class EJScreenResult(BaseModel):
+    tract_geoid: Optional[str] = None
+    cancer_percentile: Optional[float] = None
+    diesel_percentile: Optional[float] = None
+    lead_paint_percentile: Optional[float] = None
+    low_income_pct: Optional[float] = None
+    justice40_designated: Optional[bool] = None
+    version: str = "EJScreen 2023"
+    retrieved: str
+
+
 class ZoningResult(BaseModel):
     zone_code: Optional[str] = None
     zone_description: Optional[str] = None
@@ -146,6 +158,8 @@ class SourceCitation(BaseModel):
     version: Optional[str] = None
     retrieved: Optional[str] = None
     url: Optional[str] = None
+    firm_panel: Optional[str] = None  # for spatial_data / FEMA sources
+    effective: Optional[str] = None   # for spatial_data effective date
 
 
 class FeasibilityReport(BaseModel):
@@ -183,6 +197,9 @@ class FeasibilityReport(BaseModel):
     environmental_analysis: str
     recommended_next_steps: str
     full_report_text: str
+
+    # Environmental justice
+    ejscreen: Optional[EJScreenResult] = None
 
     # Governance
     sources: List[SourceCitation]

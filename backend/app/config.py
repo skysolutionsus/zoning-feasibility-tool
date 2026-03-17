@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     HUD_API_TOKEN: Optional[str] = None
     CENSUS_API_KEY: Optional[str] = None
 
+    # Auth
+    JWT_SECRET: str = "change-me-in-production"
+    APP_USERNAME: str = "admin"
+    APP_PASSWORD: str = "changeme"
+
     # App settings
     APP_ENV: str = "development"
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
