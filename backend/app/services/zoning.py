@@ -1,8 +1,9 @@
 """
-City Zoning GIS Layers
-DC: maps2.dcgis.dc.gov/dcgis/rest/services/DCOZ/Zoning/MapServer
-Chicago: gisapps.cityofchicago.org/arcgis/rest/services/ExternalApps/Zoning/MapServer
-Denver: services1.arcgis.com/zdMNkQGfFv9Mkpkf/arcgis/rest/services/Zoning/FeatureServer/0
+City/County Zoning GIS Layers
+DC:            maps2.dcgis.dc.gov/dcgis/rest/services/DCOZ/Zoning/MapServer
+Chicago:       gisapps.cityofchicago.org/arcgis/rest/services/ExternalApps/Zoning/MapServer
+Denver:        services1.arcgis.com/zdMNkQGfFv9Mkpkf/arcgis/rest/services/Zoning/FeatureServer/0
+Fairfax County: www.fairfaxcounty.gov/gispub1/rest/services/OpenData/OpenData_A9/FeatureServer/1
 """
 import httpx
 from datetime import datetime, timezone
@@ -31,45 +32,76 @@ ZONING_LAYERS = {
         "source": "Denver Zoning GIS (services1.arcgis.com) [AT-RISK: org-hosted]",
         "code_url": "https://denvergov.org/Denver-Zoning-Code",
     },
+    "Fairfax County": {
+        "url": "https://www.fairfaxcounty.gov/gispub1/rest/services/OpenData/OpenData_A9/FeatureServer/1/query",
+        "zone_field": "ZONECODE",
+        "desc_field": "ZONETYPE",
+        "source": "Fairfax County DPZ GIS (fairfaxcounty.gov/gispub1/OpenData/OpenData_A9/FeatureServer/1)",
+        "code_url": "https://www.fairfaxcounty.gov/planning-development/zoning",
+    },
 }
 
-# State FIPS to city mapping (simplified for pilot cities)
-FIPS_TO_CITY = {
-    "11": "DC",     # Washington DC
-    "17": "Chicago", # Illinois (Chicago)
-    "08": "Denver",  # Colorado (Denver)
+# County FIPS → pilot jurisdiction (most precise — used when FIPS codes are available)
+COUNTY_FIPS_TO_CITY = {
+    "11001": "DC",              # Washington DC
+    "17031": "Chicago",         # Cook County IL
+    "08031": "Denver",          # Denver County CO
+    "51059": "Fairfax County",  # Fairfax County VA (McLean, Tysons, Reston, etc.)
+    "51013": "Fairfax County",  # Arlington County VA (shares the same GIS layer)
+    "51600": "Fairfax County",  # Fairfax City VA (independent city, same GIS)
 }
 
-# Approx bounding boxes for pilot cities
+# State FIPS fallback for cities that are their own state/county (DC)
+STATE_FIPS_TO_CITY = {
+    "11": "DC",
+}
+
+# Bounding-box fallback when no FIPS codes are available
 CITY_BOUNDS = {
     "DC": {"min_lat": 38.79, "max_lat": 38.99, "min_lng": -77.12, "max_lng": -76.91},
     "Chicago": {"min_lat": 41.64, "max_lat": 42.02, "min_lng": -87.94, "max_lng": -87.52},
     "Denver": {"min_lat": 39.61, "max_lat": 39.91, "min_lng": -105.11, "max_lng": -104.60},
+    "Fairfax County": {"min_lat": 38.59, "max_lat": 38.97, "min_lng": -77.51, "max_lng": -77.10},
 }
 
 
-def _detect_city(lat: float, lng: float, state_fips: Optional[str] = None) -> Optional[str]:
-    """Detect which pilot city a point is in."""
+def _detect_city(
+    lat: float,
+    lng: float,
+    state_fips: Optional[str] = None,
+    county_fips: Optional[str] = None,
+) -> Optional[str]:
+    """Detect which pilot jurisdiction a point is in.
+
+    Priority: county FIPS (exact) → state FIPS → bounding box.
+    """
+    if county_fips and county_fips in COUNTY_FIPS_TO_CITY:
+        return COUNTY_FIPS_TO_CITY[county_fips]
+    if state_fips and state_fips in STATE_FIPS_TO_CITY:
+        return STATE_FIPS_TO_CITY[state_fips]
     for city, bounds in CITY_BOUNDS.items():
         if (
             bounds["min_lat"] <= lat <= bounds["max_lat"]
             and bounds["min_lng"] <= lng <= bounds["max_lng"]
         ):
             return city
-    if state_fips == "11":
-        return "DC"
     return None
 
 
-async def get_zoning(lat: float, lng: float, state_fips: Optional[str] = None) -> Optional[ZoningResult]:
-    """Query city zoning GIS for the given point."""
+async def get_zoning(
+    lat: float,
+    lng: float,
+    state_fips: Optional[str] = None,
+    county_fips: Optional[str] = None,
+) -> Optional[ZoningResult]:
+    """Query city/county zoning GIS for the given point."""
     now = datetime.now(timezone.utc).isoformat()
-    city = _detect_city(lat, lng, state_fips)
+    city = _detect_city(lat, lng, state_fips, county_fips)
 
     if not city:
         return ZoningResult(
             city=None,
-            source="Zoning GIS (city not in pilot: DC, Chicago, Denver)",
+            source="Zoning GIS (jurisdiction not in pilot: DC, Chicago, Denver, Fairfax County VA)",
             retrieved=now,
         )
 

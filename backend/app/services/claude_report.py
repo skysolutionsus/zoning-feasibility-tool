@@ -4,10 +4,13 @@ Model: claude-sonnet-4-6
 Governance-compliant: requires sources block, conflict flags, research-only framing.
 """
 import json
+import logging
 import anthropic
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 from app.models.schemas import (
     FeasibilityStatus, ZoningResult, FloodZoneResult,
     OpportunityZoneResult, ACSDataResult, BrownfieldResult,
@@ -24,20 +27,20 @@ CRITICAL REQUIREMENTS (federal governance standards):
 5. You are a research assistant, not a legal authority. Never state conclusions as definitive legal determinations.
 6. Every number, zone code, and flag must cite its source dataset.
 
-Format your response as JSON with these exact keys:
+Format your response as JSON with these exact keys. ALL narrative fields MUST be plain text strings (no nested objects or arrays):
 {
   "executive_summary": "2-3 sentence plain-English summary of overall feasibility",
   "overall_status": "green|yellow|red",
-  "zoning_analysis": "Detailed zoning analysis with citations",
-  "program_analysis": "Federal program eligibility analysis with CFR citations",
-  "environmental_analysis": "Environmental risk analysis with dataset citations",
-  "recommended_next_steps": "Bulleted list of recommended actions",
+  "zoning_analysis": "Plain text string — detailed zoning analysis with citations",
+  "program_analysis": "Plain text string — federal program eligibility analysis with CFR citations",
+  "environmental_analysis": "Plain text string — environmental risk analysis with dataset citations",
+  "recommended_next_steps": "Plain text string — numbered list of recommended actions, e.g. 1. Do X. 2. Do Y.",
   "human_review_recommended": true|false,
-  "human_review_reason": "Explain why human review is needed, or null",
+  "human_review_reason": "Plain text string explaining why human review is needed, or null",
   "sources": [
-    {"type": "zoning_code", "jurisdiction": "...", "section": "...", "retrieved": "YYYY-MM-DD"},
-    {"type": "federal_regulation", "citation": "...", "version": "..."},
-    {"type": "spatial_data", "source": "...", "retrieved": "YYYY-MM-DD"}
+    {"type": "zoning_code", "jurisdiction": "DC", "section": "Art. 3, Sec. 301", "retrieved": "YYYY-MM-DD"},
+    {"type": "federal_regulation", "citation": "24 CFR Part 92.205", "version": "current as of YYYY-MM-DD"},
+    {"type": "spatial_data", "source": "FEMA NFHL Layer 28", "firm_panel": "11001C0039F", "effective": "YYYY-MM-DD", "retrieved": "YYYY-MM-DD"}
   ]
 }"""
 
@@ -175,39 +178,62 @@ async def generate_report(
     )
 
     if not settings.ANTHROPIC_API_KEY:
+        logger.warning("generate_report: ANTHROPIC_API_KEY not set — using fallback")
         return _fallback_report(conflicts, matched_programs, flood_zone, opportunity_zone)
 
     client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    raw_text = ""
 
     try:
+        logger.info("generate_report: calling Claude model=claude-haiku-4-5-20251001")
         message = client.messages.create(
-            model="claude-sonnet-4-6",
-            max_tokens=4096,
+            model="claude-haiku-4-5-20251001",
+            max_tokens=8192,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": user_prompt}],
         )
         raw_text = message.content[0].text
+        logger.info("generate_report: Claude raw response (first 300 chars): %s", raw_text[:300])
 
-        # Parse JSON response
-        # Try to extract JSON from markdown code block if present
-        if "```json" in raw_text:
-            raw_text = raw_text.split("```json")[1].split("```")[0].strip()
-        elif "```" in raw_text:
-            raw_text = raw_text.split("```")[1].split("```")[0].strip()
+        # Parse JSON response — try markdown code block first, then bare JSON
+        parse_text = raw_text
+        if "```json" in parse_text:
+            parse_text = parse_text.split("```json")[1].split("```")[0].strip()
+        elif "```" in parse_text:
+            parse_text = parse_text.split("```")[1].split("```")[0].strip()
 
-        result = json.loads(raw_text)
+        result = json.loads(parse_text)
+        logger.info("generate_report: JSON parsed successfully, status=%s", result.get("overall_status"))
+        # Coerce structured fields to strings — Haiku sometimes returns nested
+        # objects/lists when the schema expects plain text paragraphs.
+        for field in ("zoning_analysis", "program_analysis", "environmental_analysis", "recommended_next_steps"):
+            val = result.get(field)
+            if val is not None and not isinstance(val, str):
+                if isinstance(val, list):
+                    result[field] = "\n".join(
+                        f"{i+1}. {item}" if not str(item).startswith(str(i+1)) else str(item)
+                        for i, item in enumerate(val)
+                    )
+                elif isinstance(val, dict):
+                    result[field] = "\n".join(f"**{k}**: {v}" for k, v in val.items())
+                else:
+                    result[field] = str(val)
+                logger.info("generate_report: coerced %s from %s to string", field, type(val).__name__)
         return result
-    except json.JSONDecodeError:
-        # Try to extract JSON object
+    except json.JSONDecodeError as e:
+        logger.warning("generate_report: JSON decode failed (%s), trying regex extraction. raw[:500]=%s", e, raw_text[:500])
         import re
         match = re.search(r'\{.*\}', raw_text, re.DOTALL)
         if match:
             try:
-                return json.loads(match.group())
-            except Exception:
-                pass
-        return _fallback_report(conflicts, matched_programs, flood_zone, opportunity_zone, raw_text)
+                result = json.loads(match.group())
+                logger.info("generate_report: regex extraction succeeded")
+                return result
+            except Exception as e2:
+                logger.warning("generate_report: regex extraction also failed: %s", e2)
+        return _fallback_report(conflicts, matched_programs, flood_zone, opportunity_zone, raw_text[:200])
     except Exception as e:
+        logger.error("generate_report: unexpected error: %s", e)
         return _fallback_report(conflicts, matched_programs, flood_zone, opportunity_zone, str(e))
 
 

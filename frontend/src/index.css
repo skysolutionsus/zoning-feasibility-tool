@@ -26,6 +26,33 @@
 
 /* Print / PDF styles */
 @media print {
+  /* Hide UI chrome */
   .no-print { display: none !important; }
+  header, footer { display: none !important; }
+
+  /* Layout */
+  body { background: white !important; }
+  .min-h-screen { min-height: unset !important; }
+  main { padding: 0 !important; max-width: 100% !important; }
+
+  /* Force white backgrounds on colored cards */
+  .bg-slate-50, .bg-brand-light, .bg-blue-50, .bg-orange-50,
+  .bg-green-50, .bg-yellow-50, .bg-red-50, .bg-gray-50 {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide the map in print */
+  .leaflet-container { display: none !important; }
+
+  /* Expand collapsed <details> sections */
+  details, details > * { display: block !important; }
+
+  /* Page breaks between major sections */
+  .bg-white.rounded-xl { page-break-inside: avoid; }
   .page-break { page-break-before: always; }
+
+  /* Typography */
+  body { font-size: 11pt !important; }
 }

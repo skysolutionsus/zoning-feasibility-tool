@@ -5,7 +5,8 @@ GET /api/feasibility/health — check all data sources
 """
 import asyncio
 from datetime import datetime, timezone
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from app.services.auth_service import get_current_user
 from app.models.schemas import (
     FeasibilityRequest, FeasibilityReport, SourceCitation, FeasibilityStatus
 )
@@ -14,6 +15,8 @@ from app.services.program_matcher import match_programs
 from app.services.conflict_detector import detect_conflicts
 from app.services.claude_report import generate_report
 from app.services.audit_log import log_report
+from app.services.demo_data import get_demo_report
+from app.services.ejscreen import get_ejscreen_data
 
 router = APIRouter()
 
@@ -34,11 +37,18 @@ def _check_staleness(retrieved_date: str, label: str) -> str | None:
 
 
 @router.post("/feasibility", response_model=FeasibilityReport)
-async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
+async def run_feasibility(req: FeasibilityRequest, _user: str = Depends(get_current_user)) -> FeasibilityReport:
     """
     Run a full feasibility analysis for a parcel address + project type.
     Returns a comprehensive report with regulatory citations and source attribution.
     """
+    # Demo mode — return pre-built report instantly, no live API calls
+    if req.demo:
+        demo = get_demo_report(req.address)
+        report = FeasibilityReport.model_validate(demo)
+        await log_report(report.model_dump())
+        return report
+
     now_ts = datetime.now(timezone.utc).isoformat()
 
     # Step 1: Geocode
@@ -63,6 +73,7 @@ async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
         wetland_result,
         species_result,
         zoning_result,
+        ejscreen_result,
     ) = await asyncio.gather(
         fema.get_flood_zone(lat, lng),
         hud.get_hud_data(lat, lng, geo.county_fips),
@@ -70,7 +81,8 @@ async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
         epa.get_brownfields(lat, lng),
         fws.get_wetlands(lat, lng),
         fws.get_species(lat, lng),
-        zoning.get_zoning(lat, lng, geo.state_fips),
+        zoning.get_zoning(lat, lng, geo.state_fips, geo.county_fips),
+        get_ejscreen_data(geo.tract_geoid),
         return_exceptions=False,
     )
 
@@ -127,6 +139,8 @@ async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
         source="FEMA NFHL Layer 28 — Flood Hazard Zones",
         citation=f"FIRM Panel {flood_result.firm_panel or 'N/A'}",
         version=f"Effective {flood_result.effective_date or 'N/A'}",
+        firm_panel=flood_result.firm_panel,
+        effective=flood_result.effective_date,
         retrieved=flood_result.retrieved[:10],
         url="https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer",
     ))
@@ -177,6 +191,13 @@ async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
             version=f"Current as of {ecfr_last_amended}",
             retrieved=now_ts[:10],
             url="https://www.ecfr.gov/current/title-24",
+        ))
+    if ejscreen_result:
+        sources.append(SourceCitation(
+            type="spatial_data",
+            source=f"EPA EJScreen 2023 ({ejscreen_result.version})",
+            retrieved=ejscreen_result.retrieved,
+            url="https://gaftp.epa.gov/EJScreen/",
         ))
 
     # Add sources from Claude response
@@ -237,6 +258,7 @@ async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
         species=species_result,
         hud_programs=matched_programs,
         conflicts=conflicts,
+        ejscreen=ejscreen_result,
         zoning_analysis=ai_report.get("zoning_analysis", ""),
         program_analysis=ai_report.get("program_analysis", ""),
         environmental_analysis=ai_report.get("environmental_analysis", ""),
@@ -257,7 +279,7 @@ async def run_feasibility(req: FeasibilityRequest) -> FeasibilityReport:
 
 
 @router.get("/feasibility/health")
-async def datasource_health():
+async def datasource_health(_user: str = Depends(get_current_user)):
     """Quick health check of all upstream data sources."""
     return {
         "status": "ok",
