@@ -62,6 +62,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Ensure deploy directory is owned by deploy user
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            sudo mkdir -p /opt/skylab/zoning /srv/skylab/zoning/audit_logs
+            sudo chown -R $USER:$USER /opt/skylab/zoning /srv/skylab/zoning
+
       - name: Copy production compose file to VM
         uses: appleboy/scp-action@v0.1.7
         with:
