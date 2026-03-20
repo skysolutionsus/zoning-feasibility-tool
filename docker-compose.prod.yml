@@ -1,0 +1,42 @@
+# Production compose file — deployed to /opt/skylab/zoning/docker-compose.yml on the VM.
+# DO NOT run this locally. Use docker-compose.yml for local dev.
+
+services:
+  backend:
+    image: ghcr.io/skysolutionsllc/zoning-backend:latest
+    container_name: zoning-backend
+    env_file:
+      - .env
+    environment:
+      - CORS_ORIGINS=https://zoning.skylab.skysolutions.com
+    volumes:
+      - /srv/skylab/zoning/audit_logs:/app/audit_logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - skylab-net
+      - zoning-internal
+
+  frontend:
+    image: ghcr.io/skysolutionsllc/zoning-frontend:latest
+    container_name: zoning-frontend
+    environment:
+      # Backend is reachable via Docker internal DNS on zoning-internal
+      - VITE_BACKEND_URL=http://zoning-backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - skylab-net       # nginx reaches zoning-frontend:5173 over this network
+      - zoning-internal  # Vite proxy reaches zoning-backend:8000 over this network
+
+networks:
+  skylab-net:
+    external: true
+  zoning-internal:
+    driver: bridge
