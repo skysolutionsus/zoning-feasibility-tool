@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
-const STEPS = [
+const PARCEL_STEPS = [
   { label: 'Geocoding address...', icon: '📍' },
   { label: 'Fetching eCFR Title 24 version...', icon: '📋' },
   { label: 'Querying FEMA flood zone data...', icon: '🌊' },
@@ -15,15 +15,30 @@ const STEPS = [
   { label: 'Generating AI feasibility report...', icon: '🤖' },
 ]
 
-export default function LoadingScreen({ address }) {
+const COMPARISON_STEPS = [
+  { label: 'Loading cached zoning constraints...', icon: '🗂️' },
+  { label: 'Calculating Regulatory Impact Scores...', icon: '📊' },
+  { label: 'Running development feasibility model...', icon: '🏗️' },
+  { label: 'Generating AI comparison summary...', icon: '🤖' },
+]
+
+export default function LoadingScreen({ address, mode = 'parcel', cities = [] }) {
+  const steps = mode === 'comparison' ? COMPARISON_STEPS : PARCEL_STEPS
+  const interval_ms = mode === 'comparison' ? 800 : 600
   const [currentStep, setCurrentStep] = useState(0)
 
   useEffect(() => {
+    setCurrentStep(0)
     const interval = setInterval(() => {
-      setCurrentStep((s) => Math.min(s + 1, STEPS.length - 1))
-    }, 600)
+      setCurrentStep((s) => Math.min(s + 1, steps.length - 1))
+    }, interval_ms)
     return () => clearInterval(interval)
-  }, [])
+  }, [mode])
+
+  const title = mode === 'comparison' ? 'Comparing Jurisdictions' : 'Analyzing Parcel'
+  const subtitle = mode === 'comparison'
+    ? (cities.length > 0 ? cities.join(' · ') : 'Analyzing jurisdictions...')
+    : 'Fetching data from 9 federal APIs in parallel...'
 
   return (
     <div className="max-w-2xl mx-auto py-16 text-center">
@@ -33,13 +48,13 @@ export default function LoadingScreen({ address }) {
           <div className="w-16 h-16 border-4 border-brand-light border-t-brand-blue rounded-full animate-spin"></div>
         </div>
 
-        <h2 className="text-xl font-bold text-gray-900 mb-1">Analyzing Parcel</h2>
-        {address && (
+        <h2 className="text-xl font-bold text-gray-900 mb-1">{title}</h2>
+        {address && mode !== 'comparison' && (
           <p className="text-sm text-gray-500 mb-6 truncate">{address}</p>
         )}
 
-        <div className="text-left space-y-2">
-          {STEPS.map((step, i) => (
+        <div className="text-left space-y-2 mt-6">
+          {steps.map((step, i) => (
             <div
               key={i}
               className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 ${
@@ -64,9 +79,7 @@ export default function LoadingScreen({ address }) {
           ))}
         </div>
 
-        <p className="mt-6 text-xs text-gray-400">
-          Fetching data from 9 federal APIs in parallel...
-        </p>
+        <p className="mt-6 text-xs text-gray-400">{subtitle}</p>
       </div>
     </div>
   )

@@ -4,10 +4,12 @@ import FeasibilityReport from './components/FeasibilityReport'
 import MapView from './components/MapView'
 import LoadingScreen from './components/LoadingScreen'
 import LoginScreen from './components/LoginScreen'
+import Dashboard from './components/Dashboard'
 import { runFeasibility } from './services/api'
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'))
+  const [activeTab, setActiveTab] = useState('intelligence')  // 'intelligence' | 'parcel'
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -80,7 +82,35 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
-        {!report && !loading && (
+        {/* Tab navigation */}
+        <div className="flex gap-1 mb-6 bg-white border border-slate-200 rounded-xl p-1 w-fit no-print">
+          <button
+            onClick={() => setActiveTab('intelligence')}
+            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              activeTab === 'intelligence'
+                ? 'bg-brand-blue text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+            }`}
+          >
+            📊 Regulatory Intelligence
+          </button>
+          <button
+            onClick={() => setActiveTab('parcel')}
+            className={`px-5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              activeTab === 'parcel'
+                ? 'bg-brand-blue text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+            }`}
+          >
+            📍 Parcel Analysis
+          </button>
+        </div>
+
+        {/* Regulatory Intelligence tab */}
+        {activeTab === 'intelligence' && <Dashboard />}
+
+        {/* Parcel Analysis tab */}
+        {activeTab === 'parcel' && !report && !loading && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Left: Form */}
             <div>
@@ -114,9 +144,9 @@ export default function App() {
           </div>
         )}
 
-        {loading && <LoadingScreen address={formParams?.address} />}
+        {activeTab === 'parcel' && loading && <LoadingScreen address={formParams?.address} />}
 
-        {report && !loading && (
+        {activeTab === 'parcel' && report && !loading && (
           <div>
             <div className="flex items-center justify-between mb-4 no-print">
               <button
