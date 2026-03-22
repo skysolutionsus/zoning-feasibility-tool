@@ -7,7 +7,7 @@ An AI-powered platform for housing regulatory analysis and development feasibili
 ## Two Modes
 
 ### 1. Regulatory Intelligence (Primary)
-Compare zoning environments across DC, Chicago, and Denver for a standard multifamily project. Powered by Claude AI constraint extraction with per-field confidence scores.
+Compare zoning environments across any US city for a standard multifamily project. Ten major cities are pre-seeded for instant results; additional cities are extracted live by Claude AI on first use. Powered by Claude AI constraint extraction with per-field confidence scores.
 
 - **Regulatory Impact Score (RIS)** — 0–100 composite score per jurisdiction (density, height, parking, FAR, by-right approval)
 - **Cross-Jurisdiction Comparison** — side-by-side analysis with peer ranking
@@ -64,7 +64,7 @@ docker-compose up --build
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/compare` | Cross-jurisdiction comparison (DC/Chicago/Denver) |
+| POST | `/api/compare` | Cross-jurisdiction comparison (any US city; 10 pre-seeded) |
 | POST | `/api/simulate` | What-if policy simulation |
 | POST | `/api/jurisdictions/{city}/refresh` | Force re-extract zoning constraints via Claude |
 | POST | `/api/feasibility` | Parcel-level feasibility analysis |
@@ -125,9 +125,17 @@ Full methodology: [docs/scoring-methodology.md](docs/scoring-methodology.md)
 ### Regulatory Intelligence
 | Source | Data |
 |---|---|
-| DC Office of Zoning (dcoz.dc.gov) | MU-4 zone constraints |
-| Chicago Zoning Ordinance Ch. 17-6 | RM-5 zone constraints |
-| Denver Zoning Code Art. 4 | U-MX-3 zone constraints |
+| DC Office of Zoning — MU-4 | Pre-seeded, high confidence |
+| Chicago Zoning Ordinance Ch. 17-6 — RM-5 | Pre-seeded, high confidence |
+| Denver Zoning Code Art. 4 — U-MX-3 | Pre-seeded, high confidence |
+| NYC Zoning Resolution — R8 | Pre-seeded, high confidence |
+| LA LAMC — RD3 | Pre-seeded, high confidence |
+| Houston Development Regs (no formal zoning) | Pre-seeded, high confidence |
+| Phoenix Zoning Ordinance — R-4 | Pre-seeded, medium confidence |
+| Philadelphia Code Title 14 — RM-1 | Pre-seeded, high confidence |
+| San Antonio UDC — MF-33 | Pre-seeded, medium confidence |
+| Dallas Development Code — MF-2(A) | Pre-seeded, medium confidence |
+| Any other US city | Extracted live by Claude AI on first use |
 | RSMeans 2024 City Cost Index | Regional construction cost estimates |
 
 ### Parcel Analysis
