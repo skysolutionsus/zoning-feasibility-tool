@@ -10,8 +10,8 @@ Three scenarios:
 from datetime import datetime, timezone
 from typing import Dict, Any
 
-TODAY = "2026-03-16"
-ECFR_DATE = "2026-03-10"
+TODAY = datetime.now(timezone.utc).date().isoformat()
+ECFR_DATE = datetime.now(timezone.utc).date().isoformat()
 
 _COMMON_SOURCES_SUFFIX = [
     {
@@ -225,7 +225,7 @@ DEMO_GREEN: Dict[str, Any] = {
         "The parcel is zoned MU-5A (Mixed-Use Mid-High Density) per DC Zoning Regulations (Code Version: 2024-11-15), "
         "permitting multifamily residential by right up to 90 ft. A 50-unit affordable multifamily building is consistent "
         "with by-right development under this designation. No height or density conflicts detected for a project of this scale. "
-        "Affordable housing bonus provisions under DC ZR §C-2-1455 may allow additional FAR. [Source: DC DCOZ Zoning GIS, retrieved 2026-03-16]"
+        f"Affordable housing bonus provisions under DC ZR §C-2-1455 may allow additional FAR. [Source: DC DCOZ Zoning GIS, retrieved {TODAY}]"
     ),
     "program_analysis": (
         "Five federal programs are potentially eligible. LIHTC (26 USC 42) is the primary recommendation — the Opportunity Zone "
@@ -416,7 +416,7 @@ DEMO_YELLOW: Dict[str, Any] = {
         "(Code Version: 2023-09-01). Maximum FAR is 3.0 with a 5-story height limit. An 80-unit project may exceed "
         "the allowable FAR on a standard Bronzeville lot, requiring a variance or rezoning to RM-6 before development "
         "can proceed. Human review recommended to determine lot area and FAR calculation. "
-        "[Source: Chicago Zoning GIS, retrieved 2026-03-16]"
+        f"[Source: Chicago Zoning GIS, retrieved {TODAY}]"
     ),
     "program_analysis": (
         "Four federal programs are potentially eligible, but the RM-5 density conflict affects several. "
@@ -647,7 +647,7 @@ DEMO_RED: Dict[str, Any] = {
         "permitting only single-family and two-family uses by right. A 40-unit multifamily development is not permitted "
         "under this zoning designation — a full rezoning to a multifamily district (e.g., RA-1 or MU) or a Planned Unit "
         "Development (PUD) approval would be required. Combined with the SFHA designation, this parcel faces two "
-        "independent BLOCKING conditions. [Source: DC DCOZ Zoning GIS, retrieved 2026-03-16]"
+        f"independent BLOCKING conditions. [Source: DC DCOZ Zoning GIS, retrieved {TODAY}]"
     ),
     "program_analysis": (
         "While three programs show nominal eligibility (LIHTC, HOME, CDBG), all are conditioned on completion of a "

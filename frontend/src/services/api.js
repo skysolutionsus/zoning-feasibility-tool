@@ -46,3 +46,28 @@ export async function checkHealth() {
   const { data } = await axios.get(`${API_BASE}/feasibility/health`)
   return data
 }
+
+export async function runComparison(params) {
+  const { data } = await axios.post(`${API_BASE}/compare`, {
+    project_type: params.projectType || 'affordable_multifamily',
+    unit_count: params.unitCount ? parseInt(params.unitCount) : 50,
+    ami_targeting: params.amiTargeting ? parseInt(params.amiTargeting) : 60,
+    lot_size_sqft: params.lotSizeSqft ? parseFloat(params.lotSizeSqft) : 43560,
+    jurisdictions: params.jurisdictions || ['DC', 'Chicago', 'Denver'],
+  })
+  return data
+}
+
+export async function runSimulation(params) {
+  const { data } = await axios.post(`${API_BASE}/simulate`, {
+    jurisdiction: params.jurisdiction,
+    what_if: params.whatIf,
+    lot_size_sqft: params.lotSizeSqft ? parseFloat(params.lotSizeSqft) : 43560,
+  })
+  return data
+}
+
+export async function refreshJurisdiction(city) {
+  const { data } = await axios.post(`${API_BASE}/jurisdictions/${city}/refresh`)
+  return data
+}

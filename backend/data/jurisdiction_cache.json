@@ -1,0 +1,302 @@
+{
+  "DC": {
+    "city": "DC",
+    "state": "DC",
+    "representative_zone": "MU-4",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCOZ/Zoning/MapServer",
+    "zoning_code_url": "https://dcoz.dc.gov/page/zoning-regulations",
+    "constraints": {
+      "min_lot_size_sqft": 1800.0,
+      "max_height_ft": 50.0,
+      "max_density_units_per_acre": 40.0,
+      "parking_min_spaces_per_unit": 0.5,
+      "max_far": 3.5,
+      "setback_ft": 8.0,
+      "by_right_multifamily": "some",
+      "confidence": {
+        "min_lot_size_sqft": "high",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "medium",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "high",
+        "setback_ft": "medium",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from DC Zoning Regulations MU-4 district (dcoz.dc.gov). Note: DC Heights Act (1910) caps most structures at 130ft; MU-4 cap is 50ft.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "Chicago": {
+    "city": "Chicago",
+    "state": "IL",
+    "representative_zone": "RM-5",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://gisapps.cityofchicago.org/arcgis/rest/services/ExternalApps/Zoning/MapServer",
+    "zoning_code_url": "https://www.chicago.gov/city/en/depts/dcd/supp_info/chicago_zoning_ordinance.html",
+    "constraints": {
+      "min_lot_size_sqft": 2500.0,
+      "max_height_ft": 75.0,
+      "max_density_units_per_acre": 65.0,
+      "parking_min_spaces_per_unit": 0.33,
+      "max_far": 5.0,
+      "setback_ft": 5.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "high",
+        "max_height_ft": "medium",
+        "max_density_units_per_acre": "high",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "high",
+        "setback_ft": "medium",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Chicago Zoning Ordinance RM-5 district (Chapter 17-6). Parking minimum reflects 2023 transit-adjacent reduction.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "Denver": {
+    "city": "Denver",
+    "state": "CO",
+    "representative_zone": "U-MX-3",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://services1.arcgis.com/zdMNkQGfFv9Mkpkf/arcgis/rest/services/Zoning/FeatureServer/0",
+    "zoning_code_url": "https://denvergov.org/Denver-Zoning-Code",
+    "constraints": {
+      "min_lot_size_sqft": 1500.0,
+      "max_height_ft": 105.0,
+      "max_density_units_per_acre": 80.0,
+      "parking_min_spaces_per_unit": 0.0,
+      "max_far": 6.0,
+      "setback_ft": 0.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "high",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "high",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "high",
+        "setback_ft": "high",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Denver Zoning Code U-MX-3 district (Article 4, Division 4.4). Denver eliminated parking minimums in U-MX zones in 2023 reform.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "NYC": {
+    "city": "NYC",
+    "state": "NY",
+    "representative_zone": "R8",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://zoning.city",
+    "zoning_code_url": "https://zoning.city",
+    "constraints": {
+      "min_lot_size_sqft": 5000.0,
+      "max_height_ft": 75.0,
+      "max_density_units_per_acre": 100.0,
+      "parking_min_spaces_per_unit": 0.0,
+      "max_far": 6.02,
+      "setback_ft": 0.0,
+      "by_right_multifamily": "all",
+      "confidence": {
+        "min_lot_size_sqft": "high",
+        "max_height_ft": "medium",
+        "max_density_units_per_acre": "medium",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "high",
+        "setback_ft": "high",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from NYC Zoning Resolution R8 district. Parking minimums eliminated citywide by City of Yes for Housing Opportunity (Dec 2024). FAR 6.02 base, up to 7.52 with Mandatory Inclusionary Housing.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "LA": {
+    "city": "LA",
+    "state": "CA",
+    "representative_zone": "RD3",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://planning.lacity.gov/",
+    "zoning_code_url": "https://planning.lacity.gov/",
+    "constraints": {
+      "min_lot_size_sqft": 5000.0,
+      "max_height_ft": 45.0,
+      "max_density_units_per_acre": 43.0,
+      "parking_min_spaces_per_unit": 1.0,
+      "max_far": 3.0,
+      "setback_ft": 15.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "high",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "high",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "high",
+        "setback_ft": "medium",
+        "by_right_multifamily": "medium"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from LAMC RD3 zone (Section 12.10.5). Parking 1.0/unit; reduced 50% near major transit under TOC Tier guidelines.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "Houston": {
+    "city": "Houston",
+    "state": "TX",
+    "representative_zone": "No Formal Zoning",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://www.houstontx.gov/planning/DevelopRegs/",
+    "zoning_code_url": "https://www.houstontx.gov/planning/DevelopRegs/",
+    "constraints": {
+      "min_lot_size_sqft": null,
+      "max_height_ft": null,
+      "max_density_units_per_acre": null,
+      "parking_min_spaces_per_unit": 1.25,
+      "max_far": null,
+      "setback_ft": 25.0,
+      "by_right_multifamily": "all",
+      "confidence": {
+        "min_lot_size_sqft": "low",
+        "max_height_ft": "low",
+        "max_density_units_per_acre": "low",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "low",
+        "setback_ft": "high",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6. Houston has NO formal zoning ordinance — the only major US city without one. Height, density, and FAR are null (no city-imposed limits; deed restrictions vary by area). Parking 1.25/unit and 25ft front setback per city ordinance.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "Phoenix": {
+    "city": "Phoenix",
+    "state": "AZ",
+    "representative_zone": "R-4",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://www.phoenix.gov/pdd/zoning-ordinance",
+    "zoning_code_url": "https://www.phoenix.gov/pdd/zoning-ordinance",
+    "constraints": {
+      "min_lot_size_sqft": 6000.0,
+      "max_height_ft": 50.0,
+      "max_density_units_per_acre": 43.0,
+      "parking_min_spaces_per_unit": 1.5,
+      "max_far": 2.5,
+      "setback_ft": 20.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "medium",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "medium",
+        "parking_min_spaces_per_unit": "medium",
+        "max_far": "medium",
+        "setback_ft": "medium",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Phoenix Zoning Ordinance R-4 district (Section 623). Parking reduced to 0 in TOD overlay near light rail under 2019 reform.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "Philadelphia": {
+    "city": "Philadelphia",
+    "state": "PA",
+    "representative_zone": "RM-1",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://codelibrary.amlegal.com/codes/philadelphia/latest/",
+    "zoning_code_url": "https://codelibrary.amlegal.com/codes/philadelphia/latest/",
+    "constraints": {
+      "min_lot_size_sqft": 1440.0,
+      "max_height_ft": 38.0,
+      "max_density_units_per_acre": 30.0,
+      "parking_min_spaces_per_unit": 0.0,
+      "max_far": 2.0,
+      "setback_ft": 0.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "high",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "medium",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "high",
+        "setback_ft": "high",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Philadelphia Code Title 14 RM-1 district. Philadelphia eliminated ALL residential parking minimums citywide in 2022. Zero setback permitted (rowhouse/party wall tradition).",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "San Antonio": {
+    "city": "San Antonio",
+    "state": "TX",
+    "representative_zone": "MF-33",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://www.sanantonio.gov/DSD/Development-Services/Zoning",
+    "zoning_code_url": "https://www.sanantonio.gov/DSD/Development-Services/Zoning",
+    "constraints": {
+      "min_lot_size_sqft": 6000.0,
+      "max_height_ft": 35.0,
+      "max_density_units_per_acre": 33.0,
+      "parking_min_spaces_per_unit": 1.5,
+      "max_far": 0.5,
+      "setback_ft": 20.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "medium",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "high",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "medium",
+        "setback_ft": "medium",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from San Antonio Unified Development Code Chapter 35, MF-33 district.",
+      "retrieved": "2026-03-21"
+    }
+  },
+  "Dallas": {
+    "city": "Dallas",
+    "state": "TX",
+    "representative_zone": "MF-2(A)",
+    "extracted_at": "2026-03-21",
+    "model": "claude-sonnet-4-6",
+    "source_url": "https://dallascityhall.com/departments/pnv/Pages/zoning.aspx",
+    "zoning_code_url": "https://dallascityhall.com/departments/pnv/Pages/zoning.aspx",
+    "constraints": {
+      "min_lot_size_sqft": 4000.0,
+      "max_height_ft": 36.0,
+      "max_density_units_per_acre": 24.0,
+      "parking_min_spaces_per_unit": 1.0,
+      "max_far": 1.75,
+      "setback_ft": 15.0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "min_lot_size_sqft": "medium",
+        "max_height_ft": "high",
+        "max_density_units_per_acre": "medium",
+        "parking_min_spaces_per_unit": "high",
+        "max_far": "medium",
+        "setback_ft": "medium",
+        "by_right_multifamily": "high"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Dallas Development Code Division 51A-4.200, MF-2(A) district.",
+      "retrieved": "2026-03-21"
+    }
+  }
+}

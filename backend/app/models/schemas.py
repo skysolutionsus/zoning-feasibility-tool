@@ -162,6 +162,91 @@ class SourceCitation(BaseModel):
     effective: Optional[str] = None   # for spatial_data effective date
 
 
+# ---------------------------------------------------------------------------
+# Regulatory Intelligence Platform — New Models
+# ---------------------------------------------------------------------------
+
+class RegulatoryConstraints(BaseModel):
+    min_lot_size_sqft: Optional[float] = None
+    max_height_ft: Optional[float] = None
+    max_density_units_per_acre: Optional[float] = None
+    parking_min_spaces_per_unit: Optional[float] = None
+    max_far: Optional[float] = None
+    setback_ft: Optional[float] = None
+    # "all" | "most" | "some" | "special_permit" | "prohibited"
+    by_right_multifamily: Optional[str] = None
+    confidence: Dict[str, str] = {}  # field -> "high"/"medium"/"low"
+    extraction_method: str = "manual"
+    source: str = ""
+    retrieved: str = ""
+
+
+class RegulatoryImpactScore(BaseModel):
+    total_score: float
+    density_score: float
+    height_score: float
+    parking_score: float
+    far_score: float
+    by_right_score: float
+    peer_rank: str = ""   # "most permissive" / "middle" / "most restrictive"
+    methodology_version: str = "v1.0"
+
+
+class FeasibilityModelResult(BaseModel):
+    max_units: int
+    buildable_area_sqft: float
+    parking_footprint_pct: float
+    cost_per_unit: float
+    total_estimated_cost: float
+    lot_sqft: float
+
+
+class JurisdictionAnalysis(BaseModel):
+    city: str
+    state: str
+    representative_zone: str
+    constraints: RegulatoryConstraints
+    impact_score: RegulatoryImpactScore
+    feasibility: FeasibilityModelResult
+    extracted_at: Optional[str] = None
+    is_stale: bool = False
+
+
+class ComparisonRequest(BaseModel):
+    project_type: ProjectType = ProjectType.affordable_multifamily
+    unit_count: int = Field(50, ge=1, le=2000)
+    ami_targeting: int = Field(60, ge=20, le=120)
+    lot_size_sqft: float = Field(43560.0, gt=0)  # 1 acre default
+    jurisdictions: List[str] = Field(["DC", "Chicago", "Denver"], min_length=2, max_length=5)
+
+
+class ComparisonResponse(BaseModel):
+    jurisdictions: List[JurisdictionAnalysis]
+    ranked: List[str]   # cities ordered best→worst RIS
+    ai_summary: str
+    sources: List[SourceCitation]
+    generated_at: str
+    methodology_note: str
+
+
+class SimulationRequest(BaseModel):
+    jurisdiction: str
+    what_if: Dict[str, float]  # e.g. {"parking_min_spaces_per_unit": 0.0}
+    lot_size_sqft: float = Field(43560.0, gt=0)
+
+
+class SimulationResult(BaseModel):
+    jurisdiction: str
+    base: FeasibilityModelResult
+    simulated: FeasibilityModelResult
+    unit_delta: int
+    unit_delta_pct: float
+    cost_delta_per_unit: float
+    ris_delta: float
+    changes_applied: Dict[str, Any]
+    methodology_note: str
+
+
 class FeasibilityReport(BaseModel):
     # Input
     address: str
