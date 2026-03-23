@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+﻿import { useState, useRef } from 'react'
 import { PROJECT_TYPE_LABELS } from '../services/api'
 
 const LOT_SIZE_PRESETS = [
@@ -8,22 +8,96 @@ const LOT_SIZE_PRESETS = [
   { label: '5 acres', value: 217800 },
 ]
 
-// 10 largest US cities (pre-seeded with high-confidence data)
+const SEARCHABLE_CITY_OPTIONS = [
+  'Atlanta, GA',
+  'Austin, TX',
+  'Baltimore, MD',
+  'Boston, MA',
+  'Charlotte, NC',
+  'Chicago, IL',
+  'Cleveland, OH',
+  'Columbus, OH',
+  'Dallas, TX',
+  'Denver, CO',
+  'Detroit, MI',
+  'El Paso, TX',
+  'Fort Worth, TX',
+  'Fresno, CA',
+  'Houston, TX',
+  'Indianapolis, IN',
+  'Jacksonville, FL',
+  'Kansas City, MO',
+  'Las Vegas, NV',
+  'Los Angeles, CA',
+  'Louisville, KY',
+  'Memphis, TN',
+  'Mesa, AZ',
+  'Miami, FL',
+  'Milwaukee, WI',
+  'Minneapolis, MN',
+  'Nashville, TN',
+  'New Orleans, LA',
+  'New York, NY',
+  'Oakland, CA',
+  'Oklahoma City, OK',
+  'Omaha, NE',
+  'Orlando, FL',
+  'Philadelphia, PA',
+  'Phoenix, AZ',
+  'Pittsburgh, PA',
+  'Portland, OR',
+  'Raleigh, NC',
+  'Richmond, VA',
+  'Sacramento, CA',
+  'Salt Lake City, UT',
+  'San Antonio, TX',
+  'San Diego, CA',
+  'San Francisco, CA',
+  'San Jose, CA',
+  'Seattle, WA',
+  'St. Louis, MO',
+  'Tampa, FL',
+  'Tucson, AZ',
+  'Washington, DC',
+]
+
 const PRESEEDED_CITIES = [
-  { id: 'NYC', label: 'New York', state: 'NY' },
-  { id: 'LA', label: 'Los Angeles', state: 'CA' },
-  { id: 'Chicago', label: 'Chicago', state: 'IL' },
-  { id: 'Houston', label: 'Houston', state: 'TX' },
-  { id: 'Phoenix', label: 'Phoenix', state: 'AZ' },
-  { id: 'Philadelphia', label: 'Philadelphia', state: 'PA' },
-  { id: 'San Antonio', label: 'San Antonio', state: 'TX' },
-  { id: 'Dallas', label: 'Dallas', state: 'TX' },
-  { id: 'Denver', label: 'Denver', state: 'CO' },
-  { id: 'DC', label: 'Washington', state: 'DC' },
+  { id: 'NYC', label: 'New York', state: 'NY', searchValue: 'New York, NY' },
+  { id: 'LA', label: 'Los Angeles', state: 'CA', searchValue: 'Los Angeles, CA' },
+  { id: 'Chicago', label: 'Chicago', state: 'IL', searchValue: 'Chicago, IL' },
+  { id: 'Houston', label: 'Houston', state: 'TX', searchValue: 'Houston, TX' },
+  { id: 'Phoenix', label: 'Phoenix', state: 'AZ', searchValue: 'Phoenix, AZ' },
+  { id: 'Philadelphia', label: 'Philadelphia', state: 'PA', searchValue: 'Philadelphia, PA' },
+  { id: 'San Antonio', label: 'San Antonio', state: 'TX', searchValue: 'San Antonio, TX' },
+  { id: 'Dallas', label: 'Dallas', state: 'TX', searchValue: 'Dallas, TX' },
+  { id: 'Denver', label: 'Denver', state: 'CO', searchValue: 'Denver, CO' },
+  { id: 'DC', label: 'Washington', state: 'DC', searchValue: 'Washington, DC' },
 ]
 
 const DEFAULT_SELECTED = ['DC', 'Chicago', 'Denver']
 const MAX_CITIES = 5
+
+function normalizeCityValue(value) {
+  const trimmed = value.trim().replace(/\s+/g, ' ')
+  if (!trimmed) return ''
+
+  const lower = trimmed.toLowerCase()
+  const exactMatch = SEARCHABLE_CITY_OPTIONS.find((option) => option.toLowerCase() === lower)
+  if (exactMatch) return exactMatch
+
+  const preseededMatch = PRESEEDED_CITIES.find((city) =>
+    city.label.toLowerCase() === lower ||
+    city.searchValue.toLowerCase() === lower ||
+    city.id.toLowerCase() === lower,
+  )
+
+  if (preseededMatch) return preseededMatch.searchValue
+  return trimmed
+}
+
+function cityComparisonKey(value) {
+  return normalizeCityValue(value).toLowerCase()
+}
 
 export default function ComparisonForm({ onSubmit, loading }) {
   const [projectType, setProjectType] = useState('affordable_multifamily')
@@ -37,9 +111,9 @@ export default function ComparisonForm({ onSubmit, loading }) {
 
   function togglePreseeded(cityId) {
     if (selectedCities.includes(cityId)) {
-      setSelectedCities(prev => prev.filter(c => c !== cityId))
+      setSelectedCities((prev) => prev.filter((c) => c !== cityId))
     } else if (selectedCities.length < MAX_CITIES) {
-      setSelectedCities(prev => [...prev, cityId])
+      setSelectedCities((prev) => [...prev, cityId])
       setCityError('')
     } else {
       setCityError(`Maximum ${MAX_CITIES} cities.`)
@@ -47,24 +121,27 @@ export default function ComparisonForm({ onSubmit, loading }) {
   }
 
   function addCustomCity() {
-    const val = customInput.trim()
-    if (!val) return
+    const normalized = normalizeCityValue(customInput)
+    if (!normalized) return
     if (selectedCities.length >= MAX_CITIES) {
       setCityError(`Maximum ${MAX_CITIES} cities.`)
       return
     }
-    if (selectedCities.map(c => c.toLowerCase()).includes(val.toLowerCase())) {
+
+    const selectedKeys = selectedCities.map(cityComparisonKey)
+    if (selectedKeys.includes(cityComparisonKey(normalized))) {
       setCityError('Already selected.')
       return
     }
-    setSelectedCities(prev => [...prev, val])
+
+    setSelectedCities((prev) => [...prev, normalized])
     setCustomInput('')
     setCityError('')
     inputRef.current?.focus()
   }
 
   function removeCity(city) {
-    setSelectedCities(prev => prev.filter(c => c !== city))
+    setSelectedCities((prev) => prev.filter((c) => c !== city))
     setCityError('')
   }
 
@@ -74,7 +151,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
       addCustomCity()
     } else if (e.key === 'Backspace' && customInput === '' && selectedCities.length > 0) {
       const last = selectedCities[selectedCities.length - 1]
-      if (!PRESEEDED_CITIES.find(p => p.id === last)) removeCity(last)
+      if (!PRESEEDED_CITIES.find((p) => p.id === last)) removeCity(last)
     }
   }
 
@@ -87,8 +164,8 @@ export default function ComparisonForm({ onSubmit, loading }) {
     onSubmit({ projectType, unitCount, amiTargeting, lotSizeSqft, jurisdictions: selectedCities })
   }
 
-  const preseededIds = new Set(PRESEEDED_CITIES.map(p => p.id))
-  const customCities = selectedCities.filter(c => !preseededIds.has(c))
+  const preseededIds = new Set(PRESEEDED_CITIES.map((p) => p.id))
+  const customCities = selectedCities.filter((c) => !preseededIds.has(c))
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
@@ -121,7 +198,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
           </div>
 
           <div className="grid grid-cols-5 gap-1.5 mb-3" role="group" aria-label="Select cities to compare">
-            {PRESEEDED_CITIES.map(city => {
+            {PRESEEDED_CITIES.map((city) => {
               const selected = selectedCities.includes(city.id)
               const disabled = !selected && selectedCities.length >= MAX_CITIES
               return (
@@ -136,8 +213,8 @@ export default function ComparisonForm({ onSubmit, loading }) {
                     selected
                       ? 'bg-brand-blue text-white border-blue-800 font-semibold shadow-sm'
                       : disabled
-                      ? 'bg-slate-100 text-gray-500 border-slate-300 cursor-not-allowed'
-                      : 'bg-slate-50 text-gray-700 border-slate-400 hover:border-brand-blue hover:bg-white hover:text-brand-blue'
+                        ? 'bg-slate-100 text-gray-500 border-slate-300 cursor-not-allowed'
+                        : 'bg-slate-50 text-gray-700 border-slate-400 hover:border-brand-blue hover:bg-white hover:text-brand-blue'
                   }`}
                 >
                   <span className="font-semibold leading-tight">{city.label}</span>
@@ -148,7 +225,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
           </div>
 
           <label htmlFor="comparison-custom-city" className="block text-xs font-semibold text-gray-600 mb-1">
-            Add Custom City
+            Search US Cities
           </label>
           <div className="flex gap-2">
             <input
@@ -157,34 +234,44 @@ export default function ComparisonForm({ onSubmit, loading }) {
               ref={inputRef}
               type="text"
               autoComplete="address-level2"
+              list="comparison-city-options"
               value={customInput}
-              onChange={e => {
+              onChange={(e) => {
                 setCustomInput(e.target.value)
                 setCityError('')
               }}
               onKeyDown={handleKeyDown}
               disabled={loading || selectedCities.length >= MAX_CITIES}
               aria-describedby="comparison-custom-city-help"
-              placeholder="Add any other US city..."
+              placeholder="Search or choose a US city"
               className="form-control-compact flex-1 py-1.5"
             />
+            <datalist id="comparison-city-options">
+              {SEARCHABLE_CITY_OPTIONS.map((city) => (
+                <option key={city} value={city} />
+              ))}
+            </datalist>
             <button
               type="button"
               onClick={addCustomCity}
               disabled={loading || !customInput.trim() || selectedCities.length >= MAX_CITIES}
-              className="px-3 py-1.5 bg-slate-100 border border-slate-400 text-sm text-gray-700 rounded-lg shadow-sm hover:bg-white hover:border-slate-500 disabled:opacity-50 disabled:border-slate-300 transition-colors"
+              className={`px-3 py-1.5 text-sm rounded-lg shadow-sm transition-colors ${
+                customInput.trim()
+                  ? 'bg-brand-blue border border-blue-800 text-white hover:bg-blue-700'
+                  : 'bg-slate-100 border border-slate-400 text-gray-700 hover:bg-white hover:border-slate-500 disabled:opacity-50 disabled:border-slate-300'
+              }`}
             >
               Add
             </button>
           </div>
 
           <p id="comparison-custom-city-help" className="sr-only">
-            Enter a city name and use Add to include it in the comparison.
+            Search for a US city from suggestions or type your own and use Add to include it in the comparison.
           </p>
 
           {customCities.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-2">
-              {customCities.map(city => (
+              {customCities.map((city) => (
                 <span
                   key={city}
                   className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 text-purple-800 text-xs font-semibold rounded-full"
@@ -214,7 +301,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
             id="comparison-project-type"
             name="project-type"
             value={projectType}
-            onChange={e => setProjectType(e.target.value)}
+            onChange={(e) => setProjectType(e.target.value)}
             disabled={loading}
             className="form-control-compact w-full"
           >
@@ -236,7 +323,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
               max="2000"
               required
               value={unitCount}
-              onChange={e => setUnitCount(e.target.value)}
+              onChange={(e) => setUnitCount(e.target.value)}
               disabled={loading}
               className="form-control-compact w-full"
               placeholder="50"
@@ -253,7 +340,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
               max="120"
               required
               value={amiTargeting}
-              onChange={e => setAmiTargeting(e.target.value)}
+              onChange={(e) => setAmiTargeting(e.target.value)}
               disabled={loading}
               className="form-control-compact w-full"
               placeholder="60"
@@ -264,7 +351,7 @@ export default function ComparisonForm({ onSubmit, loading }) {
         <fieldset>
           <legend className="block text-xs font-semibold text-gray-600 mb-1">Site Size (sq ft)</legend>
           <div className="flex gap-2 mb-2" role="group" aria-label="Site size presets">
-            {LOT_SIZE_PRESETS.map(p => (
+            {LOT_SIZE_PRESETS.map((p) => (
               <button
                 key={p.value}
                 type="button"
@@ -281,18 +368,23 @@ export default function ComparisonForm({ onSubmit, loading }) {
               </button>
             ))}
           </div>
-          <input
-            id="comparison-site-size"
-            name="site-size"
-            type="number"
-            inputMode="numeric"
-            min="1000"
-            value={lotSizeSqft}
-            onChange={e => setLotSizeSqft(e.target.value)}
-            disabled={loading}
-            className="form-control-compact w-full"
-            placeholder="43560"
-          />
+          <div className="relative">
+            <input
+              id="comparison-site-size"
+              name="site-size"
+              type="number"
+              inputMode="numeric"
+              min="1000"
+              value={lotSizeSqft}
+              onChange={(e) => setLotSizeSqft(e.target.value)}
+              disabled={loading}
+              className="form-control-compact w-full pr-16"
+              placeholder="43560"
+            />
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-gray-500">
+              sq ft
+            </span>
+          </div>
           <p className="text-xs text-gray-500 mt-1">
             {lotSizeSqft ? `${(parseFloat(lotSizeSqft) / 43560).toFixed(2)} acres` : ''}
           </p>
@@ -306,10 +398,10 @@ export default function ComparisonForm({ onSubmit, loading }) {
           {loading
             ? 'Analyzing...'
             : selectedCities.length < 2
-            ? 'Select at least 2 cities to compare'
-            : selectedCities.length <= 3
-            ? `Compare ${selectedCities.join(' | ')} ->`
-            : `Compare ${selectedCities.length} Cities ->`}
+              ? 'Select at least 2 cities to compare'
+              : selectedCities.length <= 3
+                ? `Compare ${selectedCities.join(' | ')} ->`
+                : `Compare ${selectedCities.length} Cities ->`}
         </button>
       </form>
 
