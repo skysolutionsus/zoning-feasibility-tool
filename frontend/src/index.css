@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .form-control {
+    @apply w-full rounded-lg border border-slate-400 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition;
+    @apply placeholder:text-slate-500 hover:border-slate-500 focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-blue-200;
+    @apply disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-500;
+  }
+
+  .form-control-compact {
+    @apply rounded-lg border border-slate-400 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition;
+    @apply placeholder:text-slate-500 hover:border-slate-500 focus:border-brand-blue focus:bg-white focus:ring-2 focus:ring-blue-200;
+    @apply disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-500;
+  }
+
+  .range-control {
+    @apply h-3 w-full cursor-pointer appearance-none rounded-full border border-slate-300 bg-slate-200 accent-blue-700;
+  }
+}
+
 /* Leaflet fix */
 .leaflet-container {
   width: 100%;

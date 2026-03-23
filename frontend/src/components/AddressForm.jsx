@@ -23,26 +23,31 @@ export default function AddressForm({ onSubmit, loading, error }) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Property Address <span className="text-red-500">*</span>
+          <label htmlFor="parcel-address" className="block text-sm font-medium text-gray-700 mb-1">
+            Property Address <span className="text-red-700">*</span>
           </label>
           <input
+            id="parcel-address"
+            name="street-address"
             type="text"
+            autoComplete="street-address"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="e.g. 1200 4th St SW Washington DC 20024"
-            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none transition"
+            className="form-control"
             required
             disabled={loading}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label>
+          <label htmlFor="parcel-project-type" className="block text-sm font-medium text-gray-700 mb-1">Project Type</label>
           <select
+            id="parcel-project-type"
+            name="project-type"
             value={projectType}
             onChange={(e) => setProjectType(e.target.value)}
-            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none bg-white"
+            className="form-control"
             disabled={loading}
           >
             {Object.entries(PROJECT_TYPE_LABELS).map(([value, label]) => (
@@ -53,30 +58,36 @@ export default function AddressForm({ onSubmit, loading, error }) {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="parcel-unit-count" className="block text-sm font-medium text-gray-700 mb-1">
               Unit Count
             </label>
             <input
+              id="parcel-unit-count"
+              name="unit-count"
               type="number"
+              inputMode="numeric"
               value={unitCount}
               onChange={(e) => setUnitCount(e.target.value)}
               placeholder="e.g. 50"
               min="1" max="2000"
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none"
+              className="form-control"
               disabled={loading}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="parcel-ami-targeting" className="block text-sm font-medium text-gray-700 mb-1">
               AMI Targeting (%)
             </label>
             <input
+              id="parcel-ami-targeting"
+              name="ami-targeting"
               type="number"
+              inputMode="numeric"
               value={amiTargeting}
               onChange={(e) => setAmiTargeting(e.target.value)}
               placeholder="60"
               min="20" max="120"
-              className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-blue focus:border-transparent outline-none"
+              className="form-control"
               disabled={loading}
             />
           </div>
@@ -100,7 +111,7 @@ export default function AddressForm({ onSubmit, loading, error }) {
       </form>
 
       <div className="mt-4 pt-4 border-t border-slate-100">
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-500">
           Covers: Zoning GIS • FEMA Flood Zones • HUD OZ & LIHTC • EPA Brownfields •
           FWS Species/Wetlands • eCFR Title 24 • ACS Demographics
         </p>

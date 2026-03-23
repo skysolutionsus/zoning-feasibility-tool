@@ -79,7 +79,7 @@ export default function LoadingScreen({ address, mode = 'parcel', cities = [] })
           ))}
         </div>
 
-        <p className="mt-6 text-xs text-gray-400">{subtitle}</p>
+        <p className="mt-6 text-xs text-gray-500">{subtitle}</p>
       </div>
     </div>
   )
