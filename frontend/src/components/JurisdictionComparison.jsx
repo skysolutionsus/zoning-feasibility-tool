@@ -8,9 +8,9 @@ function ComparisonBar({ jurisdictions }) {
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-      <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-4">
+      <p className="text-xs font-bold text-gray-600 uppercase tracking-wide mb-4">
         Regulatory Impact Score Comparison
-        <span className="ml-2 font-normal normal-case text-gray-400">(higher = more permissive)</span>
+        <span className="ml-2 font-normal normal-case text-gray-500">(higher = more permissive)</span>
       </p>
       <div className="space-y-3">
         {jurisdictions.map((j, i) => {
@@ -36,7 +36,7 @@ function ComparisonBar({ jurisdictions }) {
           const keys = ['density_score', 'height_score', 'parking_score', 'far_score', 'by_right_score']
           return (
             <div key={label}>
-              <p className="text-xs text-gray-400 mb-1">{label}</p>
+              <p className="text-xs text-gray-500 mb-1">{label}</p>
               {jurisdictions.map((j, i) => (
                 <div key={j.city} className="flex items-center justify-center gap-0.5 mb-0.5">
                   <span className={`w-2 h-2 rounded-full ${COLORS[i] || 'bg-blue-400'}`} />
@@ -98,7 +98,7 @@ export default function JurisdictionComparison({ response, onRefreshComplete }) 
           Zoning constraints extracted by Claude claude-sonnet-4-6 from official city zoning codes.
         </p>
         <details className="mt-1">
-          <summary className="text-xs text-blue-500 cursor-pointer hover:text-blue-700">Full methodology note ▾</summary>
+          <summary className="text-xs text-blue-700 cursor-pointer hover:text-blue-800">Full methodology note ▾</summary>
           <p className="text-xs text-blue-600 mt-1 leading-relaxed">{methodology_note}</p>
         </details>
       </div>
@@ -106,7 +106,7 @@ export default function JurisdictionComparison({ response, onRefreshComplete }) 
       {/* Sources */}
       <div>
         <details>
-          <summary className="text-xs text-gray-400 cursor-pointer hover:text-gray-600 px-1">
+          <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-700 px-1">
             📎 Data Sources & Citations ({sources?.length || 0}) ▾
           </summary>
           <div className="mt-2">
@@ -124,7 +124,7 @@ export default function JurisdictionComparison({ response, onRefreshComplete }) 
           from public sources and may not reflect the most current amendments. Users must independently
           verify all regulatory information before making development decisions.
         </p>
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-500 mt-1">
           Generated: {new Date(generated_at).toLocaleString()} | Model: claude-sonnet-4-6 | RIS Methodology v1.0
         </p>
       </div>

@@ -48,7 +48,7 @@ function DeltaBadge({ value, prefix = '', suffix = '' }) {
   if (value === 0) return <span className="text-gray-500 text-sm font-semibold">No change</span>
   const pos = value > 0
   return (
-    <span className={`text-sm font-bold ${pos ? 'text-green-600' : 'text-red-500'}`}>
+    <span className={`text-sm font-bold ${pos ? 'text-green-700' : 'text-red-700'}`}>
       {pos ? '+' : ''}{prefix}{typeof value === 'number' && Math.abs(value) >= 1000 ? Math.round(value).toLocaleString() : value}{suffix}
     </span>
   )
@@ -151,8 +151,8 @@ export default function WhatIfSimulator({ jurisdictions = [], defaultLotSqft = 4
             onClick={() => handleCityChange(i)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
               i === cityIndex
-                ? 'bg-brand-blue text-white border-brand-blue'
-                : 'bg-white text-gray-600 border-gray-300 hover:border-brand-blue'
+                ? 'bg-brand-blue text-white border-blue-800 shadow-sm'
+                : 'bg-slate-50 text-gray-700 border-slate-400 hover:border-brand-blue hover:bg-white'
             }`}
           >
             {c}
@@ -170,7 +170,7 @@ export default function WhatIfSimulator({ jurisdictions = [], defaultLotSqft = 4
                 <label className="text-xs font-semibold text-gray-700">{s.label}</label>
                 <div className="flex items-center gap-2">
                   {isChanged && (
-                    <span className="text-xs text-gray-400 line-through">
+                    <span className="text-xs text-gray-500 line-through">
                       {baseValues?.[s.key]} {s.unit}
                     </span>
                   )}
@@ -186,9 +186,9 @@ export default function WhatIfSimulator({ jurisdictions = [], defaultLotSqft = 4
                 step={s.step}
                 value={sliderValues[s.key]}
                 onChange={e => handleSlider(s.key, e.target.value)}
-                className="w-full h-2 accent-blue-600 cursor-pointer"
+                className="range-control"
               />
-              <div className="flex justify-between text-xs text-gray-400 mt-0.5">
+              <div className="flex justify-between text-xs text-gray-500 mt-0.5">
                 <span>{s.min} {s.unit}</span>
                 <span>{s.max} {s.unit}</span>
               </div>
@@ -208,7 +208,7 @@ export default function WhatIfSimulator({ jurisdictions = [], defaultLotSqft = 4
         </button>
         <button
           onClick={handleReset}
-          className="px-4 py-2 bg-white border border-gray-300 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors"
+          className="px-4 py-2 bg-slate-50 border border-slate-400 text-sm font-medium text-gray-700 rounded-lg shadow-sm hover:bg-white hover:border-slate-500 transition-colors"
         >
           Reset
         </button>
@@ -239,11 +239,11 @@ export default function WhatIfSimulator({ jurisdictions = [], defaultLotSqft = 4
               <p className="text-xs text-gray-500">Unit Yield (1 acre)</p>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="text-lg font-bold text-gray-900">{result.simulated.max_units}</span>
-                <span className="text-xs text-gray-400">units</span>
+                <span className="text-xs text-gray-500">units</span>
               </div>
               <DeltaBadge value={result.unit_delta} suffix=" units" />
               {result.unit_delta_pct !== 0 && (
-                <span className={`text-xs ${result.unit_delta_pct > 0 ? 'text-green-600' : 'text-red-500'}`}>
+                <span className={`text-xs ${result.unit_delta_pct > 0 ? 'text-green-700' : 'text-red-700'}`}>
                   {' '}({result.unit_delta_pct > 0 ? '+' : ''}{result.unit_delta_pct}%)
                 </span>
               )}
@@ -265,15 +265,15 @@ export default function WhatIfSimulator({ jurisdictions = [], defaultLotSqft = 4
 
             <div className="bg-slate-50 rounded-lg p-3">
               <p className="text-xs text-gray-500">RIS Score Delta</p>
-              <p className={`text-lg font-bold ${result.ris_delta > 0 ? 'text-green-600' : 'text-red-500'}`}>
+              <p className={`text-lg font-bold ${result.ris_delta > 0 ? 'text-green-700' : 'text-red-700'}`}>
                 {result.ris_delta > 0 ? '+' : ''}{result.ris_delta}
               </p>
-              <p className="text-xs text-gray-400">regulatory permissiveness</p>
+              <p className="text-xs text-gray-500">regulatory permissiveness</p>
             </div>
           </div>
 
           {/* Methodology */}
-          <p className="text-xs text-gray-400 leading-relaxed">{result.methodology_note}</p>
+          <p className="text-xs text-gray-500 leading-relaxed">{result.methodology_note}</p>
         </div>
       )}
     </div>

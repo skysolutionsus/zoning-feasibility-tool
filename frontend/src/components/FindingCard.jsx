@@ -48,12 +48,12 @@ export default function FindingCard({ title, icon, status, summary, detail, cita
             </div>
           )}
           {citation && (
-            <div className="text-xs text-gray-500 bg-white/60 rounded p-2">
+            <div className="text-xs text-gray-600 bg-white/60 rounded p-2">
               <span className="font-medium">Citation: </span>{citation}
             </div>
           )}
           {source && (
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500">
               <span className="font-medium">Data Source: </span>{source}
             </p>
           )}

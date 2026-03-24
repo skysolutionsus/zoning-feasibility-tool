@@ -2,20 +2,20 @@ import { useState } from 'react'
 import { refreshJurisdiction } from '../services/api'
 
 const CONFIDENCE_COLORS = {
-  high: 'text-green-600',
-  medium: 'text-yellow-600',
-  low: 'text-red-500',
+  high: 'text-green-700',
+  medium: 'text-amber-700',
+  low: 'text-red-700',
 }
 
 const CONFIDENCE_LABELS = { high: 'High ✓', medium: 'Medium ~', low: 'Low ⚠' }
 
 function ScoreCircle({ score }) {
-  const color = score >= 70 ? 'text-green-600' : score >= 40 ? 'text-yellow-600' : 'text-red-500'
+  const color = score >= 70 ? 'text-green-700' : score >= 40 ? 'text-amber-700' : 'text-red-700'
   const ringColor = score >= 70 ? 'border-green-400' : score >= 40 ? 'border-yellow-400' : 'border-red-400'
   return (
     <div className={`w-20 h-20 rounded-full border-4 ${ringColor} flex flex-col items-center justify-center shrink-0`}>
       <span className={`text-2xl font-black leading-none ${color}`}>{Math.round(score)}</span>
-      <span className="text-xs text-gray-400 leading-none">/ 100</span>
+      <span className="text-xs text-gray-500 leading-none">/ 100</span>
     </div>
   )
 }
@@ -90,7 +90,7 @@ export default function RegulatoryScoreCard({ analysis, rank, onRefreshComplete 
         <div>
           <div className="flex items-center gap-2 mb-1">
             <h3 className="text-lg font-bold text-gray-900">{city}</h3>
-            <span className="text-xs text-gray-400">{state}</span>
+            <span className="text-xs text-gray-500">{state}</span>
           </div>
           <p className="text-xs text-gray-500">Zone: <strong>{representative_zone}</strong></p>
           <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-bold border ${rankLabel.bg}`}>
@@ -113,19 +113,19 @@ export default function RegulatoryScoreCard({ analysis, rank, onRefreshComplete 
       {/* Feasibility snapshot */}
       <div className="bg-slate-50 rounded-lg p-3 grid grid-cols-2 gap-2">
         <div>
-          <p className="text-xs text-gray-400">Max Units (1 ac)</p>
+          <p className="text-xs text-gray-500">Max Units (1 ac)</p>
           <p className="text-base font-bold text-gray-900">{feasibility.max_units}</p>
         </div>
         <div>
-          <p className="text-xs text-gray-400">Cost / Unit</p>
+          <p className="text-xs text-gray-500">Cost / Unit</p>
           <p className="text-base font-bold text-gray-900">${Math.round(feasibility.cost_per_unit / 1000)}k</p>
         </div>
         <div>
-          <p className="text-xs text-gray-400">Parking Footprint</p>
+          <p className="text-xs text-gray-500">Parking Footprint</p>
           <p className="text-sm font-semibold text-gray-700">{feasibility.parking_footprint_pct}%</p>
         </div>
         <div>
-          <p className="text-xs text-gray-400">Buildable Area</p>
+          <p className="text-xs text-gray-500">Buildable Area</p>
           <p className="text-sm font-semibold text-gray-700">{Math.round(feasibility.buildable_area_sqft).toLocaleString()} sq ft</p>
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function RegulatoryScoreCard({ analysis, rank, onRefreshComplete 
       <div>
         <button
           onClick={() => setShowDetails(!showDetails)}
-          className="w-full text-left text-xs text-gray-400 hover:text-gray-600 flex items-center gap-1"
+          className="w-full text-left text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
         >
           <span>🤖 AI Extraction Details</span>
           <span>{showDetails ? '▲' : '▼'}</span>
@@ -149,13 +149,13 @@ export default function RegulatoryScoreCard({ analysis, rank, onRefreshComplete 
             <ConstraintRow label="Min Lot (sqft)" value={constraints.min_lot_size_sqft} confidence={conf.min_lot_size_sqft} />
             <ConstraintRow label="Setback (ft)" value={constraints.setback_ft} confidence={conf.setback_ft} />
             <ConstraintRow label="By-Right MF" value={constraints.by_right_multifamily} confidence={conf.by_right_multifamily} />
-            <p className="text-xs text-gray-400 mt-2 leading-relaxed">{constraints.source}</p>
+            <p className="text-xs text-gray-500 mt-2 leading-relaxed">{constraints.source}</p>
           </div>
         )}
       </div>
 
       {/* Extraction date + refresh */}
-      <div className="flex items-center justify-between text-xs text-gray-400 border-t border-gray-100 pt-2">
+      <div className="flex items-center justify-between text-xs text-gray-500 border-t border-gray-100 pt-2">
         <span className={is_stale ? 'text-amber-600' : ''}>
           {is_stale ? '⚠ ' : ''}Extracted: {extracted_at || 'unknown'}
           {is_stale ? ' (stale)' : ''}
@@ -163,11 +163,11 @@ export default function RegulatoryScoreCard({ analysis, rank, onRefreshComplete 
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="text-blue-500 hover:text-blue-700 disabled:text-gray-300 flex items-center gap-1"
+          className="text-blue-700 hover:text-blue-800 disabled:text-gray-400 flex items-center gap-1"
         >
           {refreshing ? '...' : '↻ Refresh'}
         </button>
-        {refreshMsg && <span className="text-green-600 ml-2">{refreshMsg}</span>}
+        {refreshMsg && <span className="text-green-700 ml-2">{refreshMsg}</span>}
       </div>
     </div>
   )

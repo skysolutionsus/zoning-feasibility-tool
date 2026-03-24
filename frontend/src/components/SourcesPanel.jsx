@@ -13,7 +13,7 @@ export default function SourcesPanel({ sources }) {
   if (!sources || sources.length === 0) {
     return (
       <div className="mt-2 p-4 bg-white border border-slate-200 rounded-xl">
-        <p className="text-xs text-gray-400">No source citations available.</p>
+        <p className="text-xs text-gray-500">No source citations available.</p>
       </div>
     )
   }
@@ -51,10 +51,10 @@ export default function SourcesPanel({ sources }) {
                     <p className="text-xs text-gray-500">{src.citation}</p>
                   )}
                   {src.version && (
-                    <p className="text-xs text-gray-400">Version: {src.version}</p>
+                    <p className="text-xs text-gray-500">Version: {src.version}</p>
                   )}
                   {src.retrieved && (
-                    <p className="text-xs text-gray-400">Retrieved: {src.retrieved}</p>
+                    <p className="text-xs text-gray-500">Retrieved: {src.retrieved}</p>
                   )}
                 </div>
                 {src.url && (
@@ -62,7 +62,7 @@ export default function SourcesPanel({ sources }) {
                     href={src.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-blue-500 hover:text-blue-700 hover:underline mt-0.5 inline-block truncate max-w-full"
+                    className="text-xs text-blue-700 hover:text-blue-800 hover:underline mt-0.5 inline-block truncate max-w-full"
                   >
                     {src.url}
                   </a>
@@ -73,7 +73,7 @@ export default function SourcesPanel({ sources }) {
         })}
       </div>
       <div className="px-4 py-2 bg-slate-50 border-t border-slate-200">
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-500">
           {sources.length} sources cited | All data retrieval timestamps logged in audit log
         </p>
       </div>

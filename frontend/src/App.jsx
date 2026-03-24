@@ -129,7 +129,7 @@ export default function App() {
                     >
                       <span className={`inline-block w-2 h-2 rounded-full mr-2 ${s.color}`}></span>
                       <span className="font-medium text-gray-700">{s.label}:</span>{' '}
-                      <span className="text-gray-500">{s.address}</span>
+                      <span className="text-gray-600">{s.address}</span>
                     </button>
                   ))}
                 </div>

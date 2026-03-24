@@ -92,11 +92,11 @@ export default function Dashboard() {
               ))}
             </div>
             <div className="border-t border-gray-100 pt-3">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Works for any US city — DC, Chicago, and Denver are pre-seeded for instant results.
                 Other cities are extracted live by Claude AI on first use.
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 mt-1">
                 Data: City zoning codes, RSMeans cost data, HUD OHPE benchmarks
               </p>
             </div>
