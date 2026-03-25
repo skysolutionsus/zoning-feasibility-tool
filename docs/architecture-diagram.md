@@ -33,6 +33,7 @@
 │  │  POST /api/compare          ← Cross-jurisdiction comparison  │    │
 │  │  POST /api/simulate         ← What-if policy simulation      │    │
 │  │  POST /api/jurisdictions/{city}/refresh  ← Force re-extract  │    │
+│  │  GET  /api/cities           ← List all 1,428 known cities    │    │
 │  │  POST /api/feasibility      ← Parcel-level analysis          │    │
 │  │  POST /api/auth/login       ← JWT authentication             │    │
 │  └─────────────────────────────────────────────────────────────┘    │
@@ -59,19 +60,17 @@
 │                    External Services                                  │
 │                                                                      │
 │  ┌─────────────┐  ┌──────────────┐  ┌────────────────────────────┐  │
-│  │ Claude API  │  │ City Zoning  │  │ Federal Data APIs          │  │
-│  │ (Anthropic) │  │ GIS Sources  │  │                            │  │
+│  │ AI Engine   │  │ City Zoning  │  │ Federal Data APIs          │  │
+│  │             │  │ Sources      │  │                            │  │
 │  │             │  │              │  │ FEMA NFHL MapServer        │  │
-│  │ claude-     │  │ DC: maps2.   │  │ HUD eGIS (OZ, LIHTC)      │  │
-│  │ sonnet-4-6  │  │  dcgis.dc.gov│  │ Census ACS 5-Year API      │  │
-│  │             │  │              │  │ eCFR Title 24 API          │  │
-│  │ Uses:       │  │ Chicago:     │  │ EPA ACRES / FRS MapServer  │  │
-│  │ - Constraint│  │  gisapps.    │  │ FWS IPaC + NWI             │  │
-│  │   extraction│  │  chicago.gov │  │ Census Geocoder            │  │
-│  │ - Feasibility│  │             │  │ Nominatim (fallback)       │  │
-│  │   narrative │  │ Denver:      │  │                            │  │
-│  │ - Parcel    │  │  services1.  │  │                            │  │
-│  │   analysis  │  │  arcgis.com  │  │                            │  │
+│  │ Uses:       │  │ 1,428 cities │  │ HUD eGIS (OZ, LIHTC)      │  │
+│  │ - Constraint│  │ via URL db + │  │ Census ACS 5-Year API      │  │
+│  │   extraction│  │ live fetch   │  │ eCFR Title 24 API          │  │
+│  │ - Feasibility│  │             │  │ EPA ACRES / FRS MapServer  │  │
+│  │   narrative │  │ DC / Chicago │  │ FWS IPaC + NWI             │  │
+│  │ - Parcel    │  │ / Denver GIS │  │ Census Geocoder            │  │
+│  │   analysis  │  │ (pre-seeded) │  │ Nominatim (fallback)       │  │
+│  │             │  │              │  │                            │  │
 │  └─────────────┘  └──────────────┘  └────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -84,12 +83,13 @@
 User submits ComparisonRequest
       │
       ▼
-For each jurisdiction (DC / Chicago / Denver):
+For each jurisdiction:
   ├─ Check jurisdiction_cache.json
   │   ├─ HIT (fresh): return cached constraints
-  │   └─ MISS or STALE: Claude extraction
-  │       ├─ Fetch zoning context (pre-loaded per city)
-  │       ├─ Claude prompt → structured JSON + confidence
+  │   └─ MISS or STALE: AI extraction (3-tier)
+  │       ├─ Tier 1: pre-seeded regulatory text (10 cities)
+  │       ├─ Tier 2: live fetch from city_zoning_urls.json (1,428 cities)
+  │       ├─ Tier 3: AI training knowledge (fallback)
   │       └─ Save to cache with timestamp
   │
   ├─ calculate_ris(constraints) → RegulatoryImpactScore
@@ -102,7 +102,7 @@ For each jurisdiction (DC / Chicago / Denver):
 assign_peer_ranks() → "most permissive" / "middle" / "most restrictive"
             │
             ▼
-Claude 2-sentence AI summary (claude-sonnet-4-6, 200 tokens)
+AI 2-sentence summary of comparison findings
             │
             ▼
 Build SourceCitation list + write audit log
@@ -174,7 +174,7 @@ CI/CD: GitHub Actions
 | HTTP Client | Axios | API calls from frontend |
 | Backend | FastAPI + Python 3.11 | REST API |
 | Async HTTP | httpx | Parallel API fetches |
-| AI | Claude claude-sonnet-4-6 (Anthropic) | Extraction + analysis |
+| AI | LLM (configurable via API key) | Extraction + analysis |
 | Auth | JWT (python-jose) + bcrypt | Secure login |
 | Cache | JSON file (jurisdiction_cache.json) | Zoning constraint cache |
 | Audit Log | Append-only JSONL | Governance / traceability |

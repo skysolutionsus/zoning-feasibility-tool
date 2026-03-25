@@ -124,6 +124,7 @@ async def get_zoning(
             if not features:
                 return ZoningResult(
                     city=city,
+                    code_url=layer.get("code_url"),
                     source=layer["source"],
                     retrieved=now,
                 )
@@ -144,6 +145,7 @@ async def get_zoning(
                 zone_description=str(zone_desc) if zone_desc else None,
                 city=city,
                 zoning_code_date=now[:10],
+                code_url=layer.get("code_url"),
                 source=layer["source"],
                 retrieved=now,
                 raw_data=attrs,
@@ -151,6 +153,7 @@ async def get_zoning(
         except Exception as e:
             return ZoningResult(
                 city=city,
+                code_url=layer.get("code_url"),
                 source=f"{layer['source']} (error: {str(e)[:50]})",
                 retrieved=now,
             )

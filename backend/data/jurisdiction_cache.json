@@ -175,7 +175,7 @@
         "by_right_multifamily": "high"
       },
       "extraction_method": "llm",
-      "source": "Claude claude-sonnet-4-6. Houston has NO formal zoning ordinance — the only major US city without one. Height, density, and FAR are null (no city-imposed limits; deed restrictions vary by area). Parking 1.25/unit and 25ft front setback per city ordinance.",
+      "source": "Claude claude-sonnet-4-6. Houston has NO formal zoning ordinance \u2014 the only major US city without one. Height, density, and FAR are null (no city-imposed limits; deed restrictions vary by area). Parking 1.25/unit and 25ft front setback per city ordinance.",
       "retrieved": "2026-03-21"
     }
   },
@@ -298,5 +298,128 @@
       "source": "Claude claude-sonnet-4-6 extraction from Dallas Development Code Division 51A-4.200, MF-2(A) district.",
       "retrieved": "2026-03-21"
     }
+  },
+  "Washington, DC": {
+    "city": "Washington, DC",
+    "state": "",
+    "representative_zone": "Washington, DC",
+    "source_url": null,
+    "zoning_code_url": null,
+    "constraints": {
+      "min_lot_size_sqft": null,
+      "max_height_ft": null,
+      "max_density_units_per_acre": null,
+      "parking_min_spaces_per_unit": null,
+      "max_far": null,
+      "setback_ft": null,
+      "by_right_multifamily": null,
+      "confidence": {
+        "min_lot_size_sqft": "low",
+        "max_height_ft": "low",
+        "max_density_units_per_acre": "low",
+        "parking_min_spaces_per_unit": "low",
+        "max_far": "low",
+        "setback_ft": "low",
+        "by_right_multifamily": "low"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Washington, DC Washington, DC zoning district",
+      "retrieved": "2026-03-24"
+    },
+    "extracted_at": "2026-03-24",
+    "model": "claude-sonnet-4-6"
+  },
+  "Chicago, IL": {
+    "city": "Chicago, IL",
+    "state": "IL",
+    "representative_zone": "RM-5",
+    "source_url": "https://www.chicago.gov/city/en/depts/dcd/supp_info/chicago_zoning_ordinance.html",
+    "zoning_code_url": "https://www.chicago.gov/city/en/depts/dcd/supp_info/chicago_zoning_ordinance.html",
+    "constraints": {
+      "min_lot_size_sqft": 2500,
+      "max_height_ft": 55,
+      "max_density_units_per_acre": null,
+      "parking_min_spaces_per_unit": 1.0,
+      "max_far": 3.0,
+      "setback_ft": 0,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "representative_zone": "high",
+        "min_lot_size_sqft": "medium",
+        "max_height_ft": "medium",
+        "max_density_units_per_acre": "low",
+        "parking_min_spaces_per_unit": "medium",
+        "max_far": "medium",
+        "setback_ft": "medium",
+        "by_right_multifamily": "medium"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Chicago, IL RM-5 zoning district (https://www.chicago.gov/city/en/depts/dcd/supp_info/chicago_zoning_ordinance.html)",
+      "retrieved": "2026-03-24"
+    },
+    "extracted_at": "2026-03-24",
+    "model": "claude-sonnet-4-6"
+  },
+  "Denver, CO": {
+    "city": "Denver, CO",
+    "state": "CO",
+    "representative_zone": "U-RH-2.5",
+    "source_url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Community-Planning-and-Development/Denver-Zoning-Code",
+    "zoning_code_url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Community-Planning-and-Development/Denver-Zoning-Code",
+    "constraints": {
+      "min_lot_size_sqft": 6000,
+      "max_height_ft": 30,
+      "max_density_units_per_acre": null,
+      "parking_min_spaces_per_unit": 1,
+      "max_far": 0.6,
+      "setback_ft": 20,
+      "by_right_multifamily": "some",
+      "confidence": {
+        "representative_zone": "medium",
+        "min_lot_size_sqft": "medium",
+        "max_height_ft": "medium",
+        "max_density_units_per_acre": "low",
+        "parking_min_spaces_per_unit": "medium",
+        "max_far": "low",
+        "setback_ft": "medium",
+        "by_right_multifamily": "medium"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Denver, CO U-RH-2.5 zoning district (https://www.denvergov.org/Government/Agencies-Departments-Offices/Community-Planning-and-Development/Denver-Zoning-Code)",
+      "retrieved": "2026-03-24"
+    },
+    "extracted_at": "2026-03-24",
+    "model": "claude-sonnet-4-6"
+  },
+  "Austin, TX": {
+    "city": "Austin, TX",
+    "state": "TX",
+    "representative_zone": "MF-3",
+    "source_url": "https://library.municode.com/tx/austin/codes/code_of_ordinances?nodeId=TIT25LADE",
+    "zoning_code_url": "https://library.municode.com/tx/austin/codes/code_of_ordinances?nodeId=TIT25LADE",
+    "constraints": {
+      "min_lot_size_sqft": 8000,
+      "max_height_ft": 40,
+      "max_density_units_per_acre": 36,
+      "parking_min_spaces_per_unit": 1.5,
+      "max_far": 0.75,
+      "setback_ft": 15,
+      "by_right_multifamily": "most",
+      "confidence": {
+        "representative_zone": "high",
+        "min_lot_size_sqft": "medium",
+        "max_height_ft": "medium",
+        "max_density_units_per_acre": "medium",
+        "parking_min_spaces_per_unit": "low",
+        "max_far": "medium",
+        "setback_ft": "medium",
+        "by_right_multifamily": "medium"
+      },
+      "extraction_method": "llm",
+      "source": "Claude claude-sonnet-4-6 extraction from Austin, TX MF-3 zoning district (https://library.municode.com/tx/austin/codes/code_of_ordinances?nodeId=TIT25LADE)",
+      "retrieved": "2026-03-24"
+    },
+    "extracted_at": "2026-03-24",
+    "model": "claude-sonnet-4-6"
   }
 }

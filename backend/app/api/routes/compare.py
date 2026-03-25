@@ -3,8 +3,10 @@ Cross-Jurisdiction Comparison Route
 POST /api/compare  — compare regulatory environments across DC, Chicago, Denver
 POST /api/jurisdictions/{city}/refresh  — force re-extract constraints via Claude
 """
+import json
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from app.services.auth_service import get_current_user
 from app.models.schemas import (
@@ -23,6 +25,19 @@ import anthropic
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+_CITY_URLS_PATH = Path(__file__).parent.parent.parent.parent / "data" / "city_zoning_urls.json"
+
+
+@router.get("/cities")
+async def list_cities():
+    """Return sorted list of all known US cities from city_zoning_urls.json."""
+    try:
+        data = json.loads(_CITY_URLS_PATH.read_text(encoding="utf-8"))
+        cities = sorted(data.get("cities", {}).keys())
+        return {"cities": cities, "total": len(cities)}
+    except Exception:
+        return {"cities": [], "total": 0}
 
 
 async def _ai_comparison_summary(jurisdictions: list[JurisdictionAnalysis]) -> str:
@@ -130,7 +145,7 @@ async def run_comparison(
             type="zoning_code",
             jurisdiction=city,
             source=f"{city} Zoning Code — {entry.get('representative_zone', '')} district",
-            citation=f"Extracted by Claude claude-sonnet-4-6",
+            citation=f"AI-extracted from official zoning code",
             version=f"Extracted {extracted_at}",
             retrieved=extracted_at,
             url=entry.get("zoning_code_url") or entry.get("source_url"),

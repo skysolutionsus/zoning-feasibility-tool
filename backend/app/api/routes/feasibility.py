@@ -4,9 +4,46 @@ POST /api/feasibility — main endpoint
 GET /api/feasibility/health — check all data sources
 """
 import asyncio
+import json
+import re
+from pathlib import Path
 from datetime import datetime, timezone
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from app.services.auth_service import get_current_user
+
+_CITY_URLS_PATH = Path(__file__).parent.parent.parent.parent / "data" / "city_zoning_urls.json"
+
+
+def _lookup_zoning_url(matched_address: str) -> Optional[str]:
+    """Look up official zoning code URL for the city in a geocoded matched_address.
+
+    Handles Census Geocoder format: 'STREET, CITY, STATE, ZIP'
+    and Nominatim format: 'STREET, CITY, STATE ZIP'
+    """
+    parts = [p.strip() for p in matched_address.split(",")]
+    city_name = None
+    state = None
+
+    for i, part in enumerate(parts):
+        # Match bare state abbreviation or "STATE ZIP"
+        m = re.match(r'^([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?$', part.strip())
+        if m:
+            state = m.group(1)
+            if i > 0:
+                city_name = parts[i - 1].strip().title()
+            break
+
+    if not city_name or not state:
+        return None
+
+    key = f"{city_name}, {state}"
+    try:
+        data = json.loads(_CITY_URLS_PATH.read_text(encoding="utf-8"))
+        entry = data.get("cities", {}).get(key)
+        return entry.get("url") if entry else None
+    except Exception:
+        return None
 from app.models.schemas import (
     FeasibilityRequest, FeasibilityReport, SourceCitation, FeasibilityStatus
 )
@@ -86,6 +123,10 @@ async def run_feasibility(req: FeasibilityRequest, _user: str = Depends(get_curr
         return_exceptions=False,
     )
 
+    # Attach zoning code URL — from pilot city GIS layer or city_zoning_urls.json lookup
+    if zoning_result and not zoning_result.code_url:
+        zoning_result.code_url = _lookup_zoning_url(geo.matched_address)
+
     # Step 4: Federal program matching
     matched_programs = match_programs(
         project_type=req.project_type.value,
@@ -124,6 +165,7 @@ async def run_feasibility(req: FeasibilityRequest, _user: str = Depends(get_curr
         conflicts=conflicts,
         ecfr_last_amended=ecfr_last_amended,
         tract_geoid=geo.tract_geoid,
+        zoning_code_url=zoning_result.code_url if zoning_result else None,
     )
 
     # Step 7: Build sources list (governance requirement)
@@ -176,12 +218,13 @@ async def run_feasibility(req: FeasibilityRequest, _user: str = Depends(get_curr
         retrieved=wetland_result.retrieved[:10],
         url="https://fwspublicservices.wim.usgs.gov/wetlandsmapservice/rest/services/Wetlands/MapServer",
     ))
-    if zoning_result and zoning_result.zone_code:
+    if zoning_result and (zoning_result.zone_code or zoning_result.code_url):
         sources.append(SourceCitation(
             type="zoning_code",
             jurisdiction=zoning_result.city,
             source=zoning_result.source,
             retrieved=zoning_result.retrieved[:10],
+            url=zoning_result.code_url,
         ))
     if ecfr_last_amended:
         sources.append(SourceCitation(

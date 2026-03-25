@@ -3,8 +3,12 @@ from typing import Optional
 
 
 class Settings(BaseSettings):
-    # Required
+    # AI Provider — "openai" (default) or "anthropic"
+    AI_PROVIDER: str = "openai"
+
+    # API keys — set the one matching your AI_PROVIDER
     ANTHROPIC_API_KEY: str = ""
+    OPENAI_API_KEY: str = ""
 
     # Optional - free tier / no key needed for most APIs
     HUD_API_TOKEN: Optional[str] = None
