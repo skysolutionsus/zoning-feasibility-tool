@@ -71,3 +71,8 @@ export async function refreshJurisdiction(city) {
   const { data } = await axios.post(`${API_BASE}/jurisdictions/${city}/refresh`)
   return data
 }
+
+export async function fetchCities() {
+  const { data } = await axios.get(`${API_BASE}/cities`)
+  return data.cities
+}

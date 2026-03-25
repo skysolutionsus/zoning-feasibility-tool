@@ -7,12 +7,12 @@
 
 ## 1. AI Role and Limitations
 
-This system uses Claude (Anthropic) as a **research assistant**, not a legal or regulatory authority.
+This system uses AI as a **research assistant**, not a legal or regulatory authority.
 
 Every AI-generated output is explicitly framed as:
 - A research aid to support human planners, not a decision-making system
 - Subject to independent verification before any development, policy, or funding decision
-- Disclosed as AI-generated with the model version and extraction date visible on every output
+- Disclosed as AI-generated with the extraction date visible on every output
 
 **What the AI does:**
 - Extracts structured regulatory constraints from zoning code text
@@ -28,7 +28,7 @@ Every AI-generated output is explicitly framed as:
 
 ## 2. LLM Extraction Confidence Disclosure
 
-Every zoning constraint extracted by Claude includes a **per-field confidence score**:
+Every zoning constraint extracted by AI includes a **per-field confidence score**:
 
 | Level | Meaning |
 |---|---|
@@ -90,7 +90,7 @@ Every data point displayed includes a retrieval timestamp. Users can force re-ex
 Every report and simulation result is logged to an append-only audit log (`backend/audit_logs/`) containing:
 - Timestamp
 - Input parameters (jurisdiction, project type, what-if variables)
-- Model version used (`claude-sonnet-4-6`)
+- AI model used (LLM extraction)
 - Key outputs (RIS scores, unit deltas)
 
 This log supports federal data governance requirements for public agency deployment and enables post-hoc review of AI-generated outputs.
@@ -130,9 +130,9 @@ When flagged, a "Human Review Recommended" banner is displayed with an explanati
 
 Before deploying in a federal agency context, the following enhancements would be required:
 
-1. **Nationwide coverage** — current pilot covers DC, Chicago, Denver only
+1. **Nationwide coverage** — MVP pre-seeds 10 cities with curated regulatory text; 1,428 cities served via live URL fetch
 2. **Professional review workflow** — integration with licensed planner sign-off
 3. **FedRAMP compliance** — cloud infrastructure certification
-4. **Section 508 accessibility** — full WCAG 2.1 AA compliance audit
+4. **Section 508 accessibility** — WCAG 2.1 AA implemented in MVP; full audit required before agency deployment
 5. **PIA/SORN** — Privacy Impact Assessment for user data handling
-6. **Model card** — formal documentation of Claude model capabilities and limitations per NIST AI RMF
+6. **Model card** — formal documentation of AI model capabilities and limitations per NIST AI RMF

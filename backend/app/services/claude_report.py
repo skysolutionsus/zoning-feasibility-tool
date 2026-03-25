@@ -5,10 +5,10 @@ Governance-compliant: requires sources block, conflict flags, research-only fram
 """
 import json
 import logging
-import anthropic
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
 from app.config import settings
+from app.services import ai_client
 
 logger = logging.getLogger(__name__)
 from app.models.schemas import (
@@ -62,6 +62,7 @@ def _build_user_prompt(
     conflicts: List[RegConflict],
     ecfr_last_amended: Optional[str],
     tract_geoid: Optional[str],
+    zoning_code_url: Optional[str] = None,
 ) -> str:
     eligible = [p for p in matched_programs if p.eligible]
     ineligible = [p for p in matched_programs if not p.eligible]
@@ -73,7 +74,11 @@ def _build_user_prompt(
     ami_text = f"{ami_targeting}% AMI" if ami_targeting else "Not specified (assume 60% AMI)"
     units_text = str(unit_count) if unit_count else "Not specified"
 
-    zone_text = "Not available (city not in DC/Chicago/Denver pilot)"
+    zone_text = "Unknown"
+    if zoning_code_url:
+        zone_text = f"Unknown — verify at official zoning code: {zoning_code_url}"
+    else:
+        zone_text = "Not available (city not in pilot; consult local planning department)"
     zone_date = "N/A"
     if zoning and zoning.zone_code:
         zone_text = f"{zoning.zone_code}"
@@ -155,6 +160,7 @@ async def generate_report(
     conflicts: List[RegConflict],
     ecfr_last_amended: Optional[str],
     tract_geoid: Optional[str],
+    zoning_code_url: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Generate feasibility report using Claude API."""
 
@@ -175,25 +181,24 @@ async def generate_report(
         conflicts=conflicts,
         ecfr_last_amended=ecfr_last_amended,
         tract_geoid=tract_geoid,
+        zoning_code_url=zoning_code_url,
     )
 
-    if not settings.ANTHROPIC_API_KEY:
-        logger.warning("generate_report: ANTHROPIC_API_KEY not set — using fallback")
+    if not ai_client.has_api_key():
+        logger.warning("generate_report: no AI API key configured — using fallback")
         return _fallback_report(conflicts, matched_programs, flood_zone, opportunity_zone)
 
-    client = anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
     raw_text = ""
 
     try:
-        logger.info("generate_report: calling Claude model=claude-haiku-4-5-20251001")
-        message = client.messages.create(
-            model="claude-haiku-4-5-20251001",
+        logger.info("generate_report: calling AI provider=%s model=fast", settings.AI_PROVIDER)
+        raw_text = ai_client.complete(
+            user_prompt=user_prompt,
+            system_prompt=SYSTEM_PROMPT,
+            model_hint="fast",
             max_tokens=8192,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_prompt}],
         )
-        raw_text = message.content[0].text
-        logger.info("generate_report: Claude raw response (first 300 chars): %s", raw_text[:300])
+        logger.info("generate_report: response received (first 300 chars): %s", raw_text[:300])
 
         # Parse JSON response — try markdown code block first, then bare JSON
         parse_text = raw_text
@@ -277,10 +282,10 @@ def _fallback_report(
     return {
         "executive_summary": summary,
         "overall_status": status,
-        "zoning_analysis": "Zoning analysis requires Claude API access. Please configure ANTHROPIC_API_KEY.",
+        "zoning_analysis": "Zoning analysis requires AI API access. Please configure ANTHROPIC_API_KEY or OPENAI_API_KEY.",
         "program_analysis": f"{eligible_count} programs identified as potentially eligible. See program list for details.",
         "environmental_analysis": f"Flood zone: {flood_zone.fld_zone} (Risk: {flood_zone.risk_level}). See environmental flags for full analysis.",
-        "recommended_next_steps": "1. Configure Claude API key for full AI analysis.\n2. Review conflict flags.\n3. Consult a licensed attorney for legal interpretation.",
+        "recommended_next_steps": "1. Configure AI_PROVIDER and API key (ANTHROPIC_API_KEY or OPENAI_API_KEY).\n2. Review conflict flags.\n3. Consult a licensed attorney for legal interpretation.",
         "human_review_recommended": has_blocking or has_warnings,
         "human_review_reason": error_text if error_text else (
             "Regulatory conflicts detected — human review required" if has_blocking else None

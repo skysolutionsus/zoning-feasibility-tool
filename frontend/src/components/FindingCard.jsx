@@ -12,7 +12,7 @@ const STATUS_DOTS = {
   red: 'bg-red-500',
 }
 
-export default function FindingCard({ title, icon, status, summary, detail, citation, source, analysis }) {
+export default function FindingCard({ title, icon, status, summary, detail, detailLink, citation, source, analysis }) {
   const [expanded, setExpanded] = useState(false)
 
   return (
@@ -39,6 +39,16 @@ export default function FindingCard({ title, icon, status, summary, detail, cita
           {detail && (
             <div className="text-xs text-gray-700 leading-relaxed whitespace-pre-line bg-white/60 rounded-lg p-3">
               {detail}
+              {detailLink && (
+                <a
+                  href={detailLink.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 flex items-center gap-1 text-blue-600 hover:text-blue-800 font-medium underline"
+                >
+                  {detailLink.label} ↗
+                </a>
+              )}
             </div>
           )}
           {analysis && (

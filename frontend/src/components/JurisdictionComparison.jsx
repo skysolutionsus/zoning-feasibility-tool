@@ -52,7 +52,7 @@ function ComparisonBar({ jurisdictions }) {
 }
 
 export default function JurisdictionComparison({ response, onRefreshComplete }) {
-  const { jurisdictions, ranked, ai_summary, sources, generated_at, methodology_note } = response
+  const { jurisdictions, ai_summary, sources, generated_at, methodology_note } = response
 
   const winner = jurisdictions[0]
 
@@ -95,7 +95,7 @@ export default function JurisdictionComparison({ response, onRefreshComplete }) 
         <p className="text-xs text-blue-600 leading-relaxed">
           RIS = sum of five components (Density, Height, Parking, FAR, By-Right), each scored 0–20.
           Breakpoints derived from HUD OHPE Regulatory Burden framework and Harvard JCHS cross-city benchmarks.
-          Zoning constraints extracted by Claude claude-sonnet-4-6 from official city zoning codes.
+          Zoning constraints extracted by AI from official city zoning codes.
         </p>
         <details className="mt-1">
           <summary className="text-xs text-blue-700 cursor-pointer hover:text-blue-800">Full methodology note ▾</summary>
@@ -125,7 +125,7 @@ export default function JurisdictionComparison({ response, onRefreshComplete }) 
           verify all regulatory information before making development decisions.
         </p>
         <p className="text-xs text-gray-500 mt-1">
-          Generated: {new Date(generated_at).toLocaleString()} | Model: claude-sonnet-4-6 | RIS Methodology v1.0
+          Generated: {new Date(generated_at).toLocaleString()} | RIS Methodology v1.0
         </p>
       </div>
     </div>

@@ -124,6 +124,7 @@ class ZoningResult(BaseModel):
     zone_description: Optional[str] = None
     city: Optional[str] = None
     zoning_code_date: Optional[str] = None
+    code_url: Optional[str] = None
     source: str
     retrieved: str
     raw_data: Optional[Dict[str, Any]] = None
